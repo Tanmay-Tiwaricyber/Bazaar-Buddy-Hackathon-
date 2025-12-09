@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+      <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --primary-dark: #e65a00;
+            --navy: #0C1B3C;
+            --bg: #F6F6F6;
+            --white: #ffffff;
+            --gray: #9ca3af;
+            --border: #e5e7eb;
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { background-color: var(--bg); padding-bottom: 100px; /* Space for bottom nav + cart */ }
+
+        /* --- HEADER --- */
+        .shop-header {
+            background: var(--white);
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .nav-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .back-btn { font-size: 1.2rem; color: var(--navy); cursor: pointer; text-decoration: none; }
+        .header-icons { display: flex; gap: 15px; font-size: 1.1rem; color: var(--navy); }
+
+        .shop-profile { display: flex; align-items: center; gap: 15px; }
+        .shop-img { width: 60px; height: 60px; border-radius: 12px; background: #eee; object-fit: cover; }
+        
+        .shop-info h1 { font-size: 1.2rem; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+        .shop-meta { font-size: 0.85rem; color: var(--gray); display: flex; gap: 10px; align-items: center; }
+        
+        .rating-badge { 
+            background: #166534; color: white; padding: 2px 6px; border-radius: 4px; 
+            font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; gap: 3px; cursor: pointer;
+        }
+
+        /* --- RATING MODAL --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none;
+            align-items: center; justify-content: center; z-index: 100;
+        }
+        .modal-card {
+            background: white; width: 90%; max-width: 350px; border-radius: 20px;
+            padding: 2rem; text-align: center; animation: zoomIn 0.3s ease;
+        }
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .star-row { display: flex; justify-content: center; gap: 10px; margin: 20px 0; font-size: 2rem; color: #ddd; cursor: pointer; }
+        .star-row i.active { color: #FFD700; }
+        
+        /* --- PRODUCT LIST --- */
+        .menu-label { padding: 0 1.5rem; font-weight: 800; color: var(--navy); margin-bottom: 10px; font-size: 1.1rem; }
+        .product-list { padding: 0 1.5rem; display: flex; flex-direction: column; gap: 15px; }
+
+        .product-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1rem;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            position: relative;
+        }
+
+        .prod-img-box { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+        .prod-img { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; }
+        
+        /* Info Icon */
+        .info-btn {
+            position: absolute; top: 5px; right: 5px;
+            background: rgba(255,255,255,0.9); width: 24px; height: 24px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; color: var(--navy); cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .prod-details { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .prod-name { font-weight: 700; color: var(--navy); font-size: 1rem; margin-bottom: 4px; }
+        .prod-desc { font-size: 0.75rem; color: var(--gray); line-height: 1.3; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .prod-price { font-weight: 700; color: var(--navy); font-size: 0.95rem; }
+
+        /* Add Button Styles */
+        .add-btn-container { position: absolute; bottom: 10px; right: 10px; }
+        .btn-add {
+            background: var(--white); color: var(--primary); border: 1px solid var(--border);
+            padding: 6px 20px; border-radius: 8px; font-weight: 700; font-size: 0.85rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; text-transform: uppercase;
+        }
+        .qty-control {
+            display: flex; align-items: center; background: var(--primary);
+            border-radius: 8px; overflow: hidden; height: 32px;
+            box-shadow: 0 2px 5px rgba(255, 107, 0, 0.3);
+        }
+        .qty-btn { background: transparent; border: none; color: white; width: 30px; height: 100%; font-size: 1rem; cursor: pointer; }
+        .qty-count { color: white; font-weight: 700; font-size: 0.9rem; width: 20px; text-align: center; }
+
+        /* Sticky Cart */
+        .sticky-cart {
+            position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 400px; background: var(--primary);
+            border-radius: 12px; padding: 12px 20px; color: white;
+            display: none; justify-content: space-between; align-items: center;
+            box-shadow: 0 10px 20px rgba(255, 107, 0, 0.3); z-index: 100; cursor: pointer;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translate(-50%, 20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+        /* --- PRODUCT INFO MODAL --- */
+        .info-card { background: white; width: 100%; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 2rem; animation: slideUp 0.3s ease; position: fixed; bottom: 0; left: 0; z-index: 101;}
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .btn-review { width: 100%; background: var(--navy); color: white; padding: 12px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; margin-top: 20px; }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 90;
+        }
+        .nav-item { text-align: center; color: var(--gray); font-size: 0.7rem; cursor: pointer; }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); }
+
+        .loader-center { text-align: center; padding: 2rem; color: #aaa; }
+
+    </style>
+</head>
+<body>
+
+    <div class="shop-header">
+        <div class="nav-top">
+            <a href="dashboard.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <div class="header-icons">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <i class="fa-solid fa-share-nodes"></i>
+            </div>
+        </div>
+
+        <div class="shop-profile">
+            <img src="" class="shop-img" id="shop-img">
+            <div class="shop-info">
+                <h1 id="shop-name">Loading...</h1>
+                <div class="shop-meta">
+                    <div class="rating-badge" onclick="openRateModal()">
+                        <span id="shop-rating">4.5</span> <i class="fa-solid fa-star" style="font-size: 0.6rem;"></i>
+                    </div>
+                    <span id="shop-cat">Category</span> • 
+                    <span style="font-size: 0.75rem; color: var(--primary); cursor: pointer;" onclick="openRateModal()">Rate Us</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:10px; padding:1rem 1.5rem; overflow-x:auto; scrollbar-width:none;">
+        <div style="background:var(--navy); color:white; padding:8px 16px; border-radius:50px; font-size:0.85rem; font-weight:600; white-space:nowrap;">All Items</div>
+        <div style="border:1px solid #ddd; padding:8px 16px; border-radius:50px; font-size:0.85rem; font-weight:600; white-space:nowrap;">Best Sellers</div>
+        <div style="border:1px solid #ddd; padding:8px 16px; border-radius:50px; font-size:0.85rem; font-weight:600; white-space:nowrap;">New Arrivals</div>
+    </div>
+
+    <div class="menu-label">Menu</div>
+    <div class="product-list" id="product-container">
+        <div class="loader-center">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Loading Menu...
+        </div>
+    </div>
+
+    <div class="sticky-cart" id="sticky-cart" onclick="window.location.href='cart.html'">
+        <div class="cart-info">
+            <span id="cart-count">0</span> Items | ₹<span id="cart-total">0</span>
+        </div>
+        <div style="font-weight: 700; font-size: 0.95rem;">View Cart <i class="fa-solid fa-basket-shopping"></i></div>
+    </div>
+
+    <div class="modal-overlay" id="rate-modal">
+        <div class="modal-card">
+            <h3>Rate this Shop</h3>
+            <p style="color:#888; font-size:0.9rem;">How was your experience?</p>
+            <div class="star-row">
+                <i class="fa-solid fa-star" onclick="setRating(1)"></i>
+                <i class="fa-solid fa-star" onclick="setRating(2)"></i>
+                <i class="fa-solid fa-star" onclick="setRating(3)"></i>
+                <i class="fa-solid fa-star" onclick="setRating(4)"></i>
+                <i class="fa-solid fa-star" onclick="setRating(5)"></i>
+            </div>
+            <button class="btn-review" style="background:var(--primary)" onclick="submitRating()">Submit Rating</button>
+            <div style="margin-top:15px; color:#888; cursor:pointer;" onclick="closeModal('rate-modal')">Close</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="info-modal" style="align-items: flex-end;">
+        <div class="info-card">
+            <h2 id="modal-p-name" style="color:var(--navy); margin-bottom:5px;">Product Name</h2>
+            <div style="font-size:1.2rem; font-weight:800; color:var(--primary); margin-bottom:10px;">₹<span id="modal-p-price">0</span></div>
+            <p id="modal-p-desc" style="color:var(--gray); line-height:1.6; margin-bottom:20px;">Description goes here...</p>
+            
+            <button class="btn-review" onclick="goToReview()">
+                Write a Review <i class="fa-solid fa-pen"></i>
+            </button>
+            <div style="text-align:center; margin-top:15px; color:#888; cursor:pointer;" onclick="closeModal('info-modal')">Close</div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='dashboard.html'">
+            <i class="ri-home-3-line"></i>Home
+        </div>
+        <div class="nav-item" onclick="window.location.href='orders.html'">
+            <i class="ri-shopping-bag-2-line"></i>Orders
+        </div>
+        <div class="nav-item" onclick="window.location.href='cart.html'">
+            <i class="ri-shopping-basket-2-line"></i>Cart
+        </div>
+        <div class="nav-item" onclick="window.location.href='profile.html'">
+            <i class="ri-user-smile-line"></i>Profile
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, get, onValue, set, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUser = null;
+        let currentShopProducts = {};
+        let currentRating = 0;
+        let selectedProdId = null;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const vendorId = urlParams.get('id');
+
+        if (!vendorId) { alert("Error: No Vendor ID"); window.location.href = "dashboard.html"; }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                loadShopData();
+                loadRating();
+                loadCart(); // Ensure cart logic respects existing DB cart
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        // 1. Load Shop & Products
+        function loadShopData() {
+            // Profile
+            onValue(ref(db, 'users/' + vendorId + '/profile'), (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    document.getElementById('shop-name').innerText = data.shopName || "Vendor Shop";
+                    document.getElementById('shop-cat').innerText = data.category || "General";
+                    document.getElementById('shop-img').src = `https://ui-avatars.com/api/?name=${data.shopName}&background=FF6B00&color=fff&size=128`;
+                }
+            });
+
+            // Products
+            onValue(ref(db, 'users/' + vendorId + '/products'), (snapshot) => {
+                if (snapshot.exists()) {
+                    currentShopProducts = snapshot.val();
+                    renderProducts(currentShopProducts);
+                } else {
+                    document.getElementById('product-container').innerHTML = "<div style='text-align:center; padding:2rem; color:#aaa;'>No products found.</div>";
+                }
+            });
+        }
+
+        // 2. Render Product List
+        function renderProducts(products) {
+            const container = document.getElementById('product-container');
+            container.innerHTML = "";
+
+            Object.keys(products).forEach(key => {
+                const p = products[key];
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="prod-img-box">
+                        <img src="${p.image}" class="prod-img" onerror="this.src='https://source.unsplash.com/100x100/?food'">
+                        <div class="info-btn" onclick="openInfoModal('${key}')"><i class="fa-solid fa-info"></i></div>
+                    </div>
+                    <div class="prod-details">
+                        <div>
+                            <div class="prod-name">${p.name}</div>
+                            <div class="prod-desc">${p.desc || 'Fresh item'}</div>
+                        </div>
+                        <div class="prod-price">₹${p.price}</div>
+                    </div>
+                    <div class="add-btn-container" id="btn-box-${key}">
+                        <button class="btn-add" onclick="updateQty('${key}', 1)">ADD</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            // Re-sync cart UI if items exist in DB cart
+            syncCartUI();
+        }
+
+        // 3. Rating System Logic
+        window.openRateModal = () => document.getElementById('rate-modal').style.display = 'flex';
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+        window.setRating = (val) => {
+            currentRating = val;
+            const stars = document.querySelectorAll('.star-row i');
+            stars.forEach((s, index) => {
+                if(index < val) s.classList.add('active');
+                else s.classList.remove('active');
+            });
+        }
+
+        window.submitRating = () => {
+            if(currentRating === 0) return alert("Select stars first!");
+            
+            const statsRef = ref(db, 'users/' + vendorId + '/stats');
+            runTransaction(statsRef, (currentData) => {
+                if (currentData === null) return { rating: currentRating, ratingCount: 1 };
+                
+                const oldRating = currentData.rating || 0;
+                const oldCount = currentData.ratingCount || 0;
+                const newCount = oldCount + 1;
+                // Calculate new weighted average
+                const newRating = ((oldRating * oldCount) + currentRating) / newCount;
+                
+                return { ...currentData, rating: newRating, ratingCount: newCount };
+            }).then(() => {
+                alert("Thanks for rating!");
+                window.closeModal('rate-modal');
+            });
+        }
+
+        function loadRating() {
+            onValue(ref(db, 'users/' + vendorId + '/stats/rating'), (snap) => {
+                if(snap.exists()) {
+                    const r = snap.val();
+                    document.getElementById('shop-rating').innerText = parseFloat(r).toFixed(1);
+                }
+            });
+        }
+
+        // 4. Product Info & Review Redirect
+        window.openInfoModal = (pid) => {
+            selectedProdId = pid;
+            const p = currentShopProducts[pid];
+            document.getElementById('modal-p-name').innerText = p.name;
+            document.getElementById('modal-p-price').innerText = p.price;
+            document.getElementById('modal-p-desc').innerText = p.desc || "No description available.";
+            document.getElementById('info-modal').style.display = 'flex';
+        }
+
+        window.goToReview = () => {
+            window.location.href = `product_info.html?vid=${vendorId}&pid=${selectedProdId}`;
+        }
+
+        // 5. Cart Logic
+        let cart = {}; 
+
+        // Load existing cart from DB to sync buttons on page load
+        function loadCart() {
+            onValue(ref(db, `users/${currentUser.uid}/cart`), (snapshot) => {
+                if(snapshot.exists()) {
+                    cart = {}; // Reset local cart
+                    const data = snapshot.val();
+                    Object.keys(data).forEach(k => {
+                        // Only sync items belonging to THIS vendor visually if needed
+                        // But we store count globally
+                        if(data[k].vendorId === vendorId) {
+                            cart[k] = data[k].qty;
+                        }
+                    });
+                    syncCartUI();
+                }
+            });
+        }
+
+        function syncCartUI() {
+            // Update buttons for products already in cart
+            Object.keys(cart).forEach(pid => {
+                if(currentShopProducts[pid]) {
+                    renderQtyControl(pid, cart[pid]);
+                }
+            });
+            updateStickyCart();
+        }
+
+        function renderQtyControl(pid, qty) {
+            const btnBox = document.getElementById(`btn-box-${pid}`);
+            if(btnBox) {
+                if(qty > 0) {
+                    btnBox.innerHTML = `
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="updateQty('${pid}', -1)">-</button>
+                            <span class="qty-count">${qty}</span>
+                            <button class="qty-btn" onclick="updateQty('${pid}', 1)">+</button>
+                        </div>`;
+                } else {
+                    btnBox.innerHTML = `<button class="btn-add" onclick="updateQty('${pid}', 1)">ADD</button>`;
+                }
+            }
+        }
+
+        window.updateQty = (pid, change) => {
+            if (!cart[pid]) cart[pid] = 0;
+            cart[pid] += change;
+
+            renderQtyControl(pid, cart[pid]);
+            
+            // DB Save
+            const cartRef = ref(db, `users/${currentUser.uid}/cart/${pid}`);
+            if(cart[pid] > 0) {
+                const prod = currentShopProducts[pid];
+                update(cartRef, {
+                    name: prod.name,
+                    price: prod.price,
+                    image: prod.image,
+                    qty: cart[pid],
+                    vendorId: vendorId
+                });
+            } else {
+                remove(cartRef);
+            }
+        };
+
+        function updateStickyCart() {
+            let total = 0, count = 0;
+            // Calculate from local state for speed
+            Object.keys(cart).forEach(k => {
+                if(cart[k] > 0 && currentShopProducts[k]) {
+                    count += cart[k];
+                    total += (cart[k] * currentShopProducts[k].price);
+                }
+            });
+            const stick = document.getElementById('sticky-cart');
+            if(count > 0) {
+                stick.style.display = 'flex';
+                document.getElementById('cart-count').innerText = count;
+                document.getElementById('cart-total').innerText = total;
+            } else {
+                stick.style.display = 'none';
+            }
+        }
+
+    </script>
+</body>
+</html>

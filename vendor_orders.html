@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --navy: #0C1B3C;
+            --bg: #F6F6F6;
+            --white: #ffffff;
+            --gray: #9ca3af;
+            --border: #e5e7eb;
+            --radius: 16px;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 90px; }
+
+        /* --- HEADER --- */
+        .header {
+            background: var(--white);
+            padding: 1.2rem 1.5rem;
+            display: flex; align-items: center; gap: 15px;
+            position: sticky; top: 0; z-index: 50;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .back-btn { font-size: 1.2rem; color: var(--navy); cursor: pointer; }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
+
+        /* --- TABS --- */
+        .tabs {
+            display: flex;
+            background: var(--white);
+            padding: 0 1rem;
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 60px; z-index: 40;
+        }
+        .tab {
+            flex: 1; text-align: center; padding: 12px;
+            font-size: 0.9rem; font-weight: 600; color: var(--gray);
+            cursor: pointer; position: relative;
+        }
+        .tab.active { color: var(--primary); }
+        .tab.active::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%;
+            height: 3px; background: var(--primary); border-radius: 10px 10px 0 0;
+        }
+        .count-badge {
+            background: var(--danger); color: white;
+            font-size: 0.65rem; padding: 2px 6px; border-radius: 10px;
+            position: absolute; top: 5px; right: 10%; display: none;
+        }
+
+        /* --- ORDERS LIST --- */
+        .order-container { padding: 1.5rem; display: flex; flex-direction: column; gap: 15px; }
+
+        .order-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            animation: fadeIn 0.3s ease;
+            border-left: 4px solid var(--gray); /* Default border */
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Card Color Coding */
+        .card-pending { border-left-color: var(--warning); }
+        .card-accepted { border-left-color: var(--info); }
+        .card-ready { border-left-color: var(--primary); }
+        .card-completed { border-left-color: var(--success); opacity: 0.8; }
+
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .oid { font-size: 0.8rem; color: var(--gray); font-weight: 600; }
+        .time { font-size: 0.75rem; color: var(--gray); }
+        
+        .cust-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .cust-name { font-weight: 700; color: var(--navy); font-size: 1rem; }
+        .call-btn {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: #ecfdf5; color: var(--success);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 0.9rem;
+        }
+
+        .item-list { background: #f8fafc; padding: 10px; border-radius: 8px; font-size: 0.9rem; color: #475569; line-height: 1.5; margin-bottom: 10px; }
+        
+        .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #eee; padding-top: 10px; }
+        .price { font-weight: 800; font-size: 1.1rem; color: var(--navy); }
+        .payment-mode { font-size: 0.75rem; background: #eee; padding: 2px 6px; border-radius: 4px; vertical-align: middle; margin-left: 5px; font-weight: 600; }
+
+        /* Action Buttons */
+        .action-area { margin-top: 10px; display: flex; gap: 10px; }
+        .btn-act { flex: 1; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: none; transition: 0.2s; }
+        
+        .btn-accept { background: var(--navy); color: white; }
+        .btn-reject { background: white; border: 1px solid var(--danger); color: var(--danger); }
+        
+        .btn-ready { background: var(--info); color: white; }
+        .btn-deliver { background: var(--success); color: white; }
+
+        /* Empty State */
+        .empty-view { text-align: center; padding: 3rem 1rem; color: #aaa; display: none; }
+        .empty-view i { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.5; }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 50;
+        }
+        .nav-item { text-align: center; color: var(--gray); font-size: 0.7rem; cursor: pointer; }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <i class="fa-solid fa-arrow-left back-btn" onclick="window.location.href='vendor_dashboard.html'"></i>
+        <div class="page-title">Manage Orders</div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('new')">
+            New <span class="count-badge" id="badge-new">0</span>
+        </div>
+        <div class="tab" onclick="switchTab('ongoing')">
+            Processing
+        </div>
+        <div class="tab" onclick="switchTab('past')">
+            History
+        </div>
+    </div>
+
+    <div class="order-container" id="list-container">
+        <div style="text-align:center; padding:2rem"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading...</div>
+    </div>
+
+    <div class="empty-view" id="empty-state">
+        <i class="fa-solid fa-clipboard-check"></i>
+        <h3>No orders here</h3>
+        <p>Orders will appear here once placed.</p>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='vendor_dashboard.html'">
+            <i class="fa-solid fa-chart-pie"></i>Dash
+        </div>
+        <div class="nav-item active" onclick="window.location.href='vendor_orders.html'">
+            <i class="fa-solid fa-box-open"></i>Orders
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_inventory.html'">
+            <i class="fa-solid fa-list-check"></i>Items
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_insights.html'">
+            <i class="fa-solid fa-chart-line"></i>Insights
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_profile.html'">
+            <i class="fa-regular fa-user"></i>Profile
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUid = null;
+        let allOrders = [];
+        let currentTab = 'new'; // 'new', 'ongoing', 'past'
+
+        // 1. Auth Check
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUid = user.uid;
+                startOrderListener();
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        // 2. Realtime Listener
+        function startOrderListener() {
+            const ordersRef = ref(db, 'users/' + currentUid + '/orders');
+            onValue(ordersRef, (snapshot) => {
+                allOrders = [];
+                let newCount = 0;
+
+                if (snapshot.exists()) {
+                    snapshot.forEach(child => {
+                        const order = child.val();
+                        order.id = child.key;
+                        allOrders.push(order);
+                        if(order.status === 'pending') newCount++;
+                    });
+                    
+                    // Sort: Newest first
+                    allOrders.sort((a, b) => b.timestamp - a.timestamp);
+                }
+
+                // Update Badge
+                const badge = document.getElementById('badge-new');
+                if(newCount > 0) {
+                    badge.style.display = 'inline-block';
+                    badge.innerText = newCount;
+                } else {
+                    badge.style.display = 'none';
+                }
+
+                // Refresh View
+                renderList();
+            });
+        }
+
+        // 3. Tab Logic
+        window.switchTab = (tabName) => {
+            currentTab = tabName;
+            
+            // Update UI tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            // Find the clicked tab based on onclick attribute matching is hard, better use event.target logic or simple index
+            // Simple hack for this script:
+            const tabs = ['new', 'ongoing', 'past'];
+            const index = tabs.indexOf(tabName);
+            document.querySelectorAll('.tab')[index].classList.add('active');
+
+            renderList();
+        };
+
+        // 4. Render Logic
+        function renderList() {
+            const container = document.getElementById('list-container');
+            const emptyState = document.getElementById('empty-state');
+            container.innerHTML = "";
+
+            // Filter
+            const filtered = allOrders.filter(o => {
+                if (currentTab === 'new') return o.status === 'pending';
+                if (currentTab === 'ongoing') return (o.status === 'accepted' || o.status === 'ready');
+                if (currentTab === 'past') return (o.status === 'completed' || o.status === 'rejected');
+            });
+
+            if (filtered.length === 0) {
+                container.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            } else {
+                container.style.display = 'flex';
+                emptyState.style.display = 'none';
+            }
+
+            filtered.forEach(order => {
+                const dateStr = new Date(order.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                // Determine Actions & Styling
+                let actionHtml = '';
+                let cardClass = '';
+                let statusLabel = '';
+
+                if (order.status === 'pending') {
+                    cardClass = 'card-pending';
+                    statusLabel = '<span style="color:var(--warning)">Pending Approval</span>';
+                    actionHtml = `
+                        <div class="action-area">
+                            <button class="btn-act btn-reject" onclick="updateStatus('${order.id}', 'rejected')">Reject</button>
+                            <button class="btn-act btn-accept" onclick="updateStatus('${order.id}', 'accepted')">Accept</button>
+                        </div>
+                    `;
+                } else if (order.status === 'accepted') {
+                    cardClass = 'card-accepted';
+                    statusLabel = '<span style="color:var(--info)">Cooking / Processing</span>';
+                    actionHtml = `
+                        <div class="action-area">
+                            <button class="btn-act btn-ready" style="width:100%" onclick="updateStatus('${order.id}', 'ready')">Mark Ready for Pickup</button>
+                        </div>
+                    `;
+                } else if (order.status === 'ready') {
+                    cardClass = 'card-ready';
+                    statusLabel = '<span style="color:var(--primary)">Ready for Delivery</span>';
+                    actionHtml = `
+                        <div class="action-area">
+                            <button class="btn-act btn-deliver" style="width:100%" onclick="updateStatus('${order.id}', 'completed')">Mark Delivered</button>
+                        </div>
+                    `;
+                } else if (order.status === 'completed') {
+                    cardClass = 'card-completed';
+                    statusLabel = '<span style="color:var(--success)">Delivered</span>';
+                } else {
+                    statusLabel = '<span style="color:var(--danger)">Rejected</span>';
+                }
+
+                const card = document.createElement('div');
+                card.className = `order-card ${cardClass}`;
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="oid">#${order.id.slice(-5).toUpperCase()}</span>
+                        <span class="time">${dateStr}</span>
+                    </div>
+                    
+                    <div class="cust-row">
+                        <div class="cust-name">${order.customerName}</div>
+                        <a href="tel:${order.phone}" class="call-btn"><i class="fa-solid fa-phone"></i></a>
+                    </div>
+                    <div style="font-size:0.8rem; color:#666; margin-bottom:8px;">
+                        <i class="fa-solid fa-location-dot"></i> ${order.address || "No Address"}
+                    </div>
+
+                    <div class="item-list">
+                        ${order.items}
+                    </div>
+
+                    <div class="card-footer">
+                        <div>
+                            <span class="price">₹${order.total}</span>
+                            <span class="payment-mode">${order.paymentMode}</span>
+                        </div>
+                        <div style="font-size:0.8rem; font-weight:700;">
+                            ${statusLabel}
+                        </div>
+                    </div>
+                    ${actionHtml}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 5. Update Status Function
+        window.updateStatus = (oid, status) => {
+            if(!currentUid) return;
+            // Optimistic UI updates happen automatically via onValue
+            update(ref(db, 'users/' + currentUid + '/orders/' + oid), {
+                status: status
+            });
+        };
+
+    </script>
+</body>
+</html>

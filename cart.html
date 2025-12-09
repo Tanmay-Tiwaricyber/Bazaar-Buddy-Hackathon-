@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+      <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --navy: #0C1B3C;
+            --bg: #F6F6F6;
+            --white: #ffffff;
+            --gray: #9ca3af;
+            --border: #e5e7eb;
+            --radius: 16px;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 100px; }
+
+        /* --- HEADER --- */
+        .header {
+            background: var(--white);
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .back-btn { font-size: 1.2rem; color: var(--navy); cursor: pointer; }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
+
+        /* --- CART LIST --- */
+        .cart-container { padding: 1.5rem; display: flex; flex-direction: column; gap: 15px; }
+
+        .cart-item {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .item-img { width: 70px; height: 70px; border-radius: 10px; background: #eee; object-fit: cover; }
+        .item-details { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .item-name { font-weight: 700; color: var(--navy); font-size: 0.95rem; margin-bottom: 4px; }
+        .item-price { font-weight: 700; color: var(--navy); font-size: 0.9rem; }
+        
+        .qty-wrapper {
+            display: flex; align-items: center; background: #f3f4f6;
+            border-radius: 6px; width: fit-content; padding: 2px;
+        }
+        .qty-btn { width: 28px; height: 28px; border: none; background: white; border-radius: 4px; font-weight: 700; cursor: pointer; }
+        .qty-num { width: 30px; text-align: center; font-size: 0.9rem; font-weight: 600; }
+        .remove-btn { position: absolute; top: 10px; right: 10px; color: #ef4444; background: none; border: none; font-size: 1rem; cursor: pointer; }
+
+        /* --- COUPON SECTION --- */
+        .coupon-section { margin: 0 1.5rem; background: white; padding: 10px; border-radius: 12px; display: flex; gap: 10px; }
+        .coupon-input { flex: 1; border: 1px dashed var(--gray); padding: 10px; border-radius: 8px; outline: none; text-transform: uppercase; font-weight: 700; }
+        .btn-apply { background: var(--navy); color: white; border: none; padding: 0 15px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+        /* --- BILL DETAILS --- */
+        .bill-card { background: var(--white); margin: 15px 1.5rem; padding: 1.5rem; border-radius: var(--radius); }
+        .bill-title { font-weight: 800; color: var(--navy); margin-bottom: 1rem; }
+        .bill-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; color: var(--gray); }
+        .discount-row { color: var(--success); display: none; }
+        .bill-row.total { border-top: 1px dashed #ddd; margin-top: 10px; padding-top: 10px; font-weight: 800; color: var(--navy); font-size: 1.1rem; }
+
+        /* --- CHECKOUT BAR --- */
+        .checkout-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: var(--white); padding: 15px 1.5rem;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center; z-index: 45;
+        }
+        .btn-checkout { background: var(--primary); color: white; border: none; padding: 14px 30px; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none;
+            align-items: flex-end; z-index: 100;
+        }
+        .modal-card {
+            background: white; width: 100%; border-top-left-radius: 24px; border-top-right-radius: 24px;
+            padding: 2rem; animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .modal-title { font-size: 1.2rem; font-weight: 800; color: var(--navy); margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: var(--navy); }
+        .form-input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; outline: none; }
+        
+        .radio-group { display: flex; gap: 15px; margin-top: 5px; }
+        .radio-option { flex: 1; border: 1px solid var(--border); padding: 10px; border-radius: 10px; text-align: center; cursor: pointer; }
+        .radio-option.selected { border-color: var(--primary); background: #fff0e6; color: var(--primary); font-weight: 700; }
+
+        /* --- RECEIPT TICKET --- */
+        .receipt-container {
+            background: white; padding: 20px; border-radius: 0; 
+            border: 2px dashed #ddd; text-align: center; margin-bottom: 20px;
+            position: relative;
+        }
+        .receipt-container::before {
+            content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 40px; background: var(--success); border-radius: 50%;
+            border: 4px solid white; z-index: 2;
+        }
+        .receipt-check { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); color: white; z-index: 3; font-size: 1.2rem; }
+        
+        .receipt-title { margin-top: 20px; font-weight: 800; font-size: 1.2rem; color: var(--navy); }
+        .receipt-id { font-size: 0.8rem; color: #888; margin-bottom: 15px; }
+        .receipt-total { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+        .download-btn { background: var(--navy); color: white; width: 100%; padding: 12px; border-radius: 50px; border: none; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;}
+
+        .empty-cart { text-align: center; padding: 3rem; color: #aaa; display: none; }
+        .empty-cart img { width: 150px; margin-bottom: 1rem; opacity: 0.5; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <i class="fa-solid fa-arrow-left back-btn" onclick="window.location.href='dashboard.html'"></i>
+        <div class="page-title">Checkout</div>
+    </div>
+
+    <div class="empty-cart" id="empty-view">
+        <img src="https://cdn-icons-png.flaticon.com/512/11329/11329060.png" alt="Empty">
+        <h3>Cart is Empty</h3>
+        <button class="btn-checkout" onclick="window.location.href='dashboard.html'" style="margin-top:10px;">Go Shopping</button>
+    </div>
+
+    <div id="cart-content">
+        <div class="cart-container" id="cart-list">
+            </div>
+
+        <div class="coupon-section">
+            <input type="text" class="coupon-input" id="coupon-code" placeholder="Enter Coupon Code">
+            <button class="btn-apply" onclick="applyCoupon()">APPLY</button>
+        </div>
+
+        <div class="bill-card">
+            <div class="bill-title">Payment Summary</div>
+            <div class="bill-row">
+                <span>Item Total</span>
+                <span>₹<span id="bill-item-total">0</span></span>
+            </div>
+            <div class="bill-row">
+                <span>Delivery Fee</span>
+                <span style="color:var(--success)">FREE</span>
+            </div>
+            <div class="bill-row discount-row" id="disc-row">
+                <span>Coupon Discount</span>
+                <span>-₹<span id="disc-val">0</span></span>
+            </div>
+            <div class="bill-row total">
+                <span>To Pay</span>
+                <span>₹<span id="bill-grand-total">0</span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-bar" id="checkout-bar">
+        <div>
+            <div style="font-size:0.8rem; color:#888;">Total</div>
+            <div style="font-size:1.2rem; font-weight:800; color:var(--navy);">₹<span id="bar-total">0</span></div>
+        </div>
+        <button class="btn-checkout" onclick="openCheckoutModal()">Place Order</button>
+    </div>
+
+    <div class="modal-overlay" id="checkout-modal">
+        <div class="modal-card">
+            <div class="modal-title">Shipping & Payment</div>
+            
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="tel" class="form-input" id="in-phone" placeholder="10-digit mobile number">
+            </div>
+            
+            <div class="form-group">
+                <label>Delivery Address</label>
+                <input type="text" class="form-input" id="in-address" placeholder="House No, Area, City">
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method</label>
+                <div class="radio-group">
+                    <div class="radio-option selected" id="opt-cod" onclick="selectPayment('COD')">
+                        <i class="fa-solid fa-money-bill-wave"></i> COD
+                    </div>
+                    <div class="radio-option" id="opt-upi" onclick="selectPayment('UPI')">
+                        <i class="fa-brands fa-google-pay"></i> UPI
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-checkout" style="width:100%" onclick="confirmOrder()">Confirm & Pay</button>
+            <div style="text-align:center; margin-top:15px; color:#888; font-size:0.9rem;" onclick="closeModal('checkout-modal')">Cancel</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="success-modal" style="align-items: center; padding: 20px;">
+        <div class="modal-card" style="border-radius: 16px;">
+            
+            <div id="receipt-node">
+                <div class="receipt-container">
+                    <i class="fa-solid fa-check receipt-check"></i>
+                    <div class="receipt-title">Order Confirmed!</div>
+                    <div class="receipt-id">Order ID: <span id="rec-id">#12345</span></div>
+                    <hr style="border:1px dashed #eee; margin:10px 0;">
+                    
+                    <div style="text-align:left; font-size:0.9rem; color:#555; line-height:1.6;">
+                        <strong>To:</strong> <span id="rec-name">User</span><br>
+                        <strong>Address:</strong> <span id="rec-addr">Home</span><br>
+                        <strong>Items:</strong> <span id="rec-items">2 Items</span>
+                    </div>
+                    
+                    <div class="receipt-total">Paid: ₹<span id="rec-total">0</span></div>
+                    <div style="font-size:0.7rem; color:#aaa;">Thank you for ordering with Bazaar Buddy</div>
+                </div>
+            </div>
+
+            <button class="download-btn" onclick="downloadReceipt()">
+                <i class="fa-solid fa-download"></i> Download Receipt
+            </button>
+            
+            <div style="text-align:center; margin-top:15px; font-weight:600; color:var(--primary); cursor:pointer;" onclick="finishOrder()">
+                Go to My Orders
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, onValue, set, update, remove, push, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUid = null;
+        let cartData = {};
+        let finalAmount = 0;
+        let discount = 0;
+        let selectedPayment = 'COD';
+        let currentUserData = {};
+
+        // Auth
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUid = user.uid;
+                loadCart();
+                // Prefill user data
+                get(ref(db, 'users/' + currentUid + '/profile')).then(snap => {
+                    if(snap.exists()) {
+                        currentUserData = snap.val();
+                        document.getElementById('in-phone').value = currentUserData.phone || user.phoneNumber || "";
+                        document.getElementById('in-address').value = currentUserData.address || "";
+                    }
+                });
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        // 1. Load Cart
+        function loadCart() {
+            onValue(ref(db, 'users/' + currentUid + '/cart'), (snapshot) => {
+                const container = document.getElementById('cart-list');
+                container.innerHTML = "";
+                let subtotal = 0;
+                let hasItems = false;
+
+                if (snapshot.exists()) {
+                    cartData = snapshot.val();
+                    Object.keys(cartData).forEach(key => {
+                        const item = cartData[key];
+                        if (item.qty > 0) {
+                            hasItems = true;
+                            subtotal += (item.price * item.qty);
+                            renderItem(key, item, container);
+                        }
+                    });
+                }
+
+                if (!hasItems) {
+                    document.getElementById('empty-view').style.display = 'block';
+                    document.getElementById('cart-content').style.display = 'none';
+                    document.getElementById('checkout-bar').style.display = 'none';
+                } else {
+                    document.getElementById('empty-view').style.display = 'none';
+                    document.getElementById('cart-content').style.display = 'block';
+                    document.getElementById('checkout-bar').style.display = 'flex';
+                    
+                    updateBill(subtotal);
+                }
+            });
+        }
+
+        function renderItem(key, item, container) {
+            const div = document.createElement('div');
+            div.className = 'cart-item';
+            div.innerHTML = `
+                <img src="${item.image}" class="item-img">
+                <div class="item-details">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">₹${item.price * item.qty}</div>
+                    <div class="qty-wrapper">
+                        <button class="qty-btn" onclick="window.changeQty('${key}', -1)">-</button>
+                        <div class="qty-num">${item.qty}</div>
+                        <button class="qty-btn" onclick="window.changeQty('${key}', 1)">+</button>
+                    </div>
+                </div>
+                <button class="remove-btn" onclick="window.removeItem('${key}')"><i class="fa-solid fa-trash"></i></button>
+            `;
+            container.appendChild(div);
+        }
+
+        window.changeQty = (key, change) => {
+            const newQty = cartData[key].qty + change;
+            if (newQty > 0) update(ref(db, 'users/' + currentUid + '/cart/' + key), { qty: newQty });
+            else window.removeItem(key);
+        };
+
+        window.removeItem = (key) => {
+            if(confirm("Remove item?")) remove(ref(db, 'users/' + currentUid + '/cart/' + key));
+        };
+
+        // 2. Calculations & Coupon
+        function updateBill(subtotal) {
+            document.getElementById('bill-item-total').innerText = subtotal;
+            finalAmount = subtotal - discount;
+            if(finalAmount < 0) finalAmount = 0;
+            
+            document.getElementById('bill-grand-total').innerText = finalAmount;
+            document.getElementById('bar-total').innerText = finalAmount;
+        }
+
+        window.applyCoupon = () => {
+            const code = document.getElementById('coupon-code').value.toUpperCase();
+            const row = document.getElementById('disc-row');
+            
+            if (code === "WELCOME50") {
+                discount = 50;
+                row.style.display = 'flex';
+                document.getElementById('disc-val').innerText = "50";
+                alert("Coupon Applied! ₹50 Off");
+                // Recalculate
+                let sub = parseFloat(document.getElementById('bill-item-total').innerText);
+                updateBill(sub);
+            } else {
+                alert("Invalid Coupon Code");
+                discount = 0;
+                row.style.display = 'none';
+            }
+        };
+
+        // 3. Checkout Modal Logic
+        window.openCheckoutModal = () => document.getElementById('checkout-modal').style.display = 'flex';
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+        window.selectPayment = (method) => {
+            selectedPayment = method;
+            document.querySelectorAll('.radio-option').forEach(el => el.classList.remove('selected'));
+            document.getElementById('opt-' + method.toLowerCase()).classList.add('selected');
+        };
+
+        // 4. PLACE ORDER Logic
+        window.confirmOrder = async () => {
+            const phone = document.getElementById('in-phone').value;
+            const address = document.getElementById('in-address').value;
+
+            if (!phone || !address) return alert("Please fill all details");
+
+            // Prepare Order Data
+            // We iterate cart to find Vendor IDs. 
+            // Simplified: If cart has mixed vendors, we create separate orders per vendor.
+            
+            // Group items by Vendor
+            let vendorOrders = {}; 
+            let itemsSummary = [];
+
+            Object.keys(cartData).forEach(key => {
+                const item = cartData[key];
+                const vId = item.vendorId || "unknown"; // Ensure vendorId was saved in cart
+                
+                if(!vendorOrders[vId]) vendorOrders[vId] = { total: 0, items: [] };
+                
+                vendorOrders[vId].items.push(`${item.qty}x ${item.name}`);
+                vendorOrders[vId].total += (item.price * item.qty);
+                itemsSummary.push(`${item.qty}x ${item.name}`);
+            });
+
+            const timestamp = Date.now();
+            const orderIdRef = push(ref(db, 'users/' + currentUid + '/orders'));
+            const orderId = orderIdRef.key;
+
+            // A. Save to User History (Summary)
+            const userOrderData = {
+                items: itemsSummary.join(", "),
+                total: finalAmount,
+                status: 'pending',
+                timestamp: timestamp,
+                address: address,
+                phone: phone,
+                paymentMode: selectedPayment,
+                shopName: "Multiple Shops" // Or specific name if single vendor
+            };
+            
+            await set(orderIdRef, userOrderData);
+
+            // B. Send to Each Vendor (So it appears on their Dashboard)
+            for (const vId of Object.keys(vendorOrders)) {
+                const vData = vendorOrders[vId];
+                // Push to vendor's order node
+                const vOrderRef = ref(db, `users/${vId}/orders/${orderId}`);
+                await set(vOrderRef, {
+                    customerName: currentUserData.fullName || "Guest",
+                    phone: phone,
+                    address: address,
+                    items: vData.items.join(", "),
+                    total: vData.total, // Vendor gets their portion total
+                    paymentMode: selectedPayment,
+                    status: 'pending',
+                    timestamp: timestamp
+                });
+            }
+
+            // C. Clear Cart
+            await remove(ref(db, 'users/' + currentUid + '/cart'));
+
+            // D. Show Receipt
+            showReceipt(orderId, itemsSummary.join(", "), address);
+        };
+
+        function showReceipt(id, items, addr) {
+            window.closeModal('checkout-modal');
+            
+            document.getElementById('rec-id').innerText = "#" + id.slice(-5).toUpperCase();
+            document.getElementById('rec-name').innerText = currentUserData.fullName || "User";
+            document.getElementById('rec-addr').innerText = addr;
+            document.getElementById('rec-items').innerText = items;
+            document.getElementById('rec-total').innerText = finalAmount;
+
+            document.getElementById('success-modal').style.display = 'flex';
+        }
+
+        // 5. Download & Redirect
+        window.downloadReceipt = () => {
+            const element = document.getElementById('receipt-node');
+            html2canvas(element).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Receipt.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        };
+
+        window.finishOrder = () => {
+            window.location.href = "orders.html";
+        }
+
+    </script>
+</body>
+</html>

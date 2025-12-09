@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --navy: #0C1B3C;
+            --bg: #F6F6F6;
+            --white: #ffffff;
+            --gray: #9ca3af;
+            --border: #e5e7eb;
+            --radius: 16px;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 90px; }
+
+        /* --- HEADER --- */
+        .header {
+            background: var(--white);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .page-title { font-size: 1.2rem; font-weight: 800; color: var(--navy); }
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 107, 0, 0.3);
+        }
+
+        /* --- PRODUCT LIST --- */
+        .inventory-list { padding: 1.5rem; display: flex; flex-direction: column; gap: 15px; }
+
+        .inv-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1rem;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            position: relative;
+        }
+
+        .prod-img { width: 80px; height: 80px; border-radius: 12px; background: #eee; object-fit: cover; }
+        
+        .prod-info { flex: 1; }
+        .prod-name { font-weight: 700; color: var(--navy); font-size: 1rem; margin-bottom: 4px; }
+        .prod-cat { font-size: 0.75rem; color: var(--gray); background: #f0f0f0; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-bottom: 6px;}
+        
+        .prod-stats { display: flex; gap: 15px; font-size: 0.9rem; font-weight: 600; color: var(--navy); }
+        .stock-badge { color: var(--success); font-size: 0.8rem; }
+        .stock-low { color: var(--danger); }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            backdrop-filter: blur(4px);
+        }
+        .modal-card {
+            background: var(--white);
+            width: 90%;
+            max-width: 400px;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-title { font-size: 1.3rem; font-weight: 800; color: var(--navy); margin-bottom: 1.5rem; }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+        input, select {
+            width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px;
+            font-size: 0.95rem; outline: none;
+        }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1); }
+
+        .row { display: flex; gap: 10px; }
+
+        .modal-actions { margin-top: 1.5rem; display: flex; gap: 10px; }
+        .btn-cancel { flex: 1; background: #eee; color: var(--navy); padding: 14px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; }
+        .btn-save { flex: 1; background: var(--primary); color: white; padding: 14px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 50;
+        }
+        .nav-item { text-align: center; color: var(--gray); font-size: 0.7rem; cursor: pointer; }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); }
+
+        .empty-state { text-align: center; padding: 2rem; color: #aaa; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="page-title">Inventory</div>
+        <button class="add-btn" onclick="openModal()">
+            <i class="fa-solid fa-plus"></i> Add Item
+        </button>
+    </div>
+
+    <div class="inventory-list" id="inventory-container">
+        <div class="empty-state">
+            <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+            <p style="margin-top: 10px">Loading products...</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal-card">
+            <div class="modal-title">Add New Product</div>
+            
+            <form id="add-product-form">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="p-name" placeholder="e.g. Paneer Butter Masala" required>
+                </div>
+
+                <div class="row">
+                    <div class="form-group" style="flex:1">
+                        <label>Price (₹)</label>
+                        <input type="number" id="p-price" placeholder="250" required>
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label>Quantity</label>
+                        <input type="number" id="p-qty" placeholder="10" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="p-cat">
+                        <option>Food</option>
+                        <option>Grocery</option>
+                        <option>Electronics</option>
+                        <option>Fashion</option>
+                        <option>Medicine</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Image Link</label>
+                    <input type="url" id="p-img" placeholder="https://..." required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-save" id="btn-save">Add Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='vendor_dashboard.html'">
+            <i class="fa-solid fa-chart-pie"></i>Dash
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_orders.html'">
+            <i class="fa-solid fa-box-open"></i>Orders
+        </div>
+        <div class="nav-item active" onclick="window.location.href='vendor_inventory.html'">
+            <i class="fa-solid fa-list-check"></i>Items
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_insights.html'">
+            <i class="fa-solid fa-chart-line"></i>Insights
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_profile.html'">
+            <i class="fa-regular fa-user"></i>Profile
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUid = null;
+
+        // 1. Auth Check
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUid = user.uid;
+                loadProducts();
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        // 2. Load Products Realtime
+        function loadProducts() {
+            const productsRef = ref(db, 'users/' + currentUid + '/products');
+            onValue(productsRef, (snapshot) => {
+                const container = document.getElementById('inventory-container');
+                container.innerHTML = "";
+
+                if(snapshot.exists()) {
+                    snapshot.forEach((childSnapshot) => {
+                        const pid = childSnapshot.key;
+                        const data = childSnapshot.val();
+                        renderProductCard(pid, data, container);
+                    });
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fa-solid fa-box-open fa-3x" style="color:#ddd"></i>
+                            <p>No products added yet.</p>
+                            <small>Click "Add Item" to start selling!</small>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function renderProductCard(pid, data, container) {
+            const div = document.createElement('div');
+            div.className = 'inv-card';
+            
+            // Stock Logic
+            const stockClass = data.qty < 5 ? 'stock-low' : 'stock-badge';
+            const stockText = data.qty == 0 ? 'Out of Stock' : `Qty: ${data.qty}`;
+
+            div.innerHTML = `
+                <img src="${data.image}" class="prod-img" onerror="this.src='https://source.unsplash.com/100x100/?box'">
+                <div class="prod-info">
+                    <div class="prod-name">${data.name}</div>
+                    <span class="prod-cat">${data.category}</span>
+                    <div class="prod-stats">
+                        <span>₹${data.price}</span>
+                        <span class="${stockClass}">${stockText}</span>
+                    </div>
+                </div>
+                <button class="delete-btn" onclick="deleteItem('${pid}')">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(div);
+        }
+
+        // 3. Add Product Logic
+        window.openModal = () => document.getElementById('add-modal').style.display = 'flex';
+        window.closeModal = () => document.getElementById('add-modal').style.display = 'none';
+
+        document.getElementById('add-product-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if(!currentUid) return;
+
+            const btn = document.getElementById('btn-save');
+            btn.innerText = "Saving...";
+            btn.disabled = true;
+
+            const newProduct = {
+                name: document.getElementById('p-name').value,
+                price: parseFloat(document.getElementById('p-price').value),
+                qty: parseInt(document.getElementById('p-qty').value),
+                category: document.getElementById('p-cat').value,
+                image: document.getElementById('p-img').value,
+                desc: "Freshly added item" // Default desc
+            };
+
+            const productsRef = ref(db, 'users/' + currentUid + '/products');
+            const newRef = push(productsRef);
+            
+            set(newRef, newProduct).then(() => {
+                alert("Product Added!");
+                document.getElementById('add-product-form').reset();
+                closeModal();
+                btn.innerText = "Add Item";
+                btn.disabled = false;
+            }).catch(err => {
+                alert("Error: " + err.message);
+                btn.disabled = false;
+            });
+        });
+
+        // 4. Delete Logic
+        window.deleteItem = (pid) => {
+            if(confirm("Are you sure you want to delete this product?")) {
+                const itemRef = ref(db, 'users/' + currentUid + '/products/' + pid);
+                remove(itemRef);
+            }
+        };
+
+    </script>
+</body>
+</html>

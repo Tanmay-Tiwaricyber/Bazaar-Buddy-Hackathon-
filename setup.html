@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bazaar Buddy - Setup Profile</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FF6B00; /* Orange */
+            --primary-light: #fff0e6;
+            --navy: #0C1B3C;    /* Navy Blue */
+            --bg-color: #F8F8F8;
+            --white: #ffffff;
+            --text-gray: #6b7280;
+            --border-radius: 22px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Header Section --- */
+        .header { text-align: center; margin-bottom: 2rem; }
+        
+        .logo-small {
+            width: 60px;
+            height: auto;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            color: var(--navy);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        /* --- Views Management --- */
+        .view-section {
+            display: none;
+            animation: slideUp 0.4s ease-out forwards;
+        }
+        .view-section.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Role Selection Cards --- */
+        .role-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .role-card {
+            background: var(--white);
+            border: 2px solid #EEE;
+            border-radius: 18px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            text-align: left;
+        }
+
+        .role-card:hover { transform: translateY(-3px); border-color: #ffdcb5; }
+
+        .role-card.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            box-shadow: 0 8px 20px rgba(255, 107, 0, 0.15);
+        }
+
+        .role-icon {
+            font-size: 1.8rem;
+            color: var(--navy);
+            margin-bottom: 0.5rem;
+            transition: var(--transition);
+        }
+        
+        .role-card.selected .role-icon { color: var(--primary); }
+
+        .role-title {
+            font-weight: 700;
+            color: var(--navy);
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .role-desc { font-size: 0.8rem; color: var(--text-gray); line-height: 1.4; }
+
+        .check-mark {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: var(--primary);
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: var(--transition);
+        }
+
+        .role-card.selected .check-mark { opacity: 1; transform: scale(1); }
+
+        /* --- Selling Points --- */
+        .selling-points {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+
+        .sp-item { text-align: center; flex: 1; }
+        .sp-icon { color: var(--navy); font-size: 1.2rem; margin-bottom: 5px; }
+        .sp-text { font-size: 0.7rem; color: var(--text-gray); font-weight: 500; }
+
+        /* --- Forms Styles --- */
+        .form-group { margin-bottom: 1.2rem; }
+        
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 0.5rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: 'Poppins', sans-serif;
+            background: #fdfdfd;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.1);
+        }
+
+        /* --- Interest Chips (Customer) --- */
+        .interests-container { display: flex; flex-wrap: wrap; gap: 8px; }
+        
+        .chip {
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid #e5e7eb;
+            font-size: 0.85rem;
+            cursor: pointer;
+            background: white;
+            color: var(--text-gray);
+            transition: var(--transition);
+        }
+
+        .chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* --- Toggles (Vendor) --- */
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 12px;
+        }
+        
+        .toggle-label { font-size: 0.9rem; font-weight: 500; color: var(--navy); }
+
+        /* Custom Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* --- Buttons --- */
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            border-radius: 50px;
+            background: var(--primary);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3);
+            transition: var(--transition);
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #e56000;
+            transform: translateY(-2px);
+        }
+
+        .micro-note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .hidden-transition {
+            opacity: 0;
+            visibility: hidden;
+            height: 0;
+            transition: var(--transition);
+        }
+        
+        .show-continue {
+            opacity: 1;
+            visibility: visible;
+            height: auto;
+            margin-top: 1.5rem;
+        }
+
+        /* Small Loader for buttons */
+        .btn-loader {
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 2px solid white;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <img src="logo.png" alt="Logo" class="logo-small">
+            <h1 id="page-title">Welcome to Bazaar Buddy 👋</h1>
+            <p class="subtitle" id="page-subtitle">Let’s personalize your experience</p>
+        </div>
+
+        <div id="role-screen" class="view-section active">
+            <div class="role-grid">
+                
+                <div class="role-card" onclick="selectRole('customer')" id="card-customer">
+                    <i class="fa-solid fa-cart-shopping role-icon"></i>
+                    <i class="fa-solid fa-circle-check check-mark"></i>
+                    <span class="role-title">Customer</span>
+                    <p class="role-desc">Buy products, book services & find nearby shops.</p>
+                </div>
+
+                <div class="role-card" onclick="selectRole('vendor')" id="card-vendor">
+                    <i class="fa-solid fa-store role-icon"></i>
+                    <i class="fa-solid fa-circle-check check-mark"></i>
+                    <span class="role-title">Vendor / Shop Owner</span>
+                    <p class="role-desc">Sell products, manage orders & grow business.</p>
+                </div>
+            </div>
+
+            <div id="role-continue-wrapper" class="hidden-transition">
+                <button class="btn-primary" onclick="proceedToSetup()">
+                    Continue <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="selling-points">
+                <div class="sp-item">
+                    <i class="fa-solid fa-shield-halved sp-icon"></i>
+                    <div class="sp-text">Secure<br>Payments</div>
+                </div>
+                <div class="sp-item">
+                    <i class="fa-solid fa-truck-fast sp-icon"></i>
+                    <div class="sp-text">Doorstep<br>Delivery</div>
+                </div>
+                <div class="sp-item">
+                    <i class="fa-solid fa-star sp-icon"></i>
+                    <div class="sp-text">Trusted<br>Reviews</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="customer-form" class="view-section">
+            <form id="form-customer-data">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="c-name" placeholder="John Doe" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Delivery Address</label>
+                    <div style="position: relative;">
+                        <input type="text" id="c-address" placeholder="House No, Street, Area" required style="padding-right: 40px;">
+                        <i class="fa-solid fa-location-dot" style="position: absolute; right: 15px; top: 15px; color: var(--primary);"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Pincode</label>
+                    <input type="tel" id="c-pincode" placeholder="e.g. 208001" maxlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label>What are you looking for?</label>
+                    <div class="interests-container" id="interest-wrapper">
+                        <div class="chip" onclick="toggleChip(this)">Groceries</div>
+                        <div class="chip" onclick="toggleChip(this)">Restaurants</div>
+                        <div class="chip" onclick="toggleChip(this)">Medicine</div>
+                        <div class="chip" onclick="toggleChip(this)">Salon</div>
+                        <div class="chip" onclick="toggleChip(this)">Repairs</div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary" id="btn-submit-c" onclick="submitCustomer()">
+                    <span>Start Shopping</span> <i class="fa-solid fa-check"></i>
+                    <div class="btn-loader"></div>
+                </button>
+
+                <p class="micro-note">
+                    <i class="fa-solid fa-location-crosshairs"></i> Your location helps us find nearby stores.
+                </p>
+            </form>
+        </div>
+
+        <div id="vendor-form" class="view-section">
+            <form id="form-vendor-data">
+                <div class="form-group">
+                    <label>Business / Shop Name</label>
+                    <input type="text" id="v-name" placeholder="Sharma General Store" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="v-category">
+                        <option>Grocery & Kirana</option>
+                        <option>Fruits & Vegetables</option>
+                        <option>Fashion & Clothing</option>
+                        <option>Medical & Pharmacy</option>
+                        <option>Electronics & Repair</option>
+                        <option>Food & Restaurant</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Shop Address</label>
+                    <input type="text" id="v-address" placeholder="Shop No, Market Area" required>
+                </div>
+
+                <div class="toggle-row">
+                    <span class="toggle-label">Accept Online Orders</span>
+                    <label class="switch">
+                        <input type="checkbox" id="v-online" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <span class="toggle-label">Provide Home Delivery</span>
+                    <label class="switch">
+                        <input type="checkbox" id="v-delivery">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <button type="button" class="btn-primary" id="btn-submit-v" onclick="submitVendor()">
+                    <span>Create Digital Store</span> <i class="fa-solid fa-store"></i>
+                    <div class="btn-loader"></div>
+                </button>
+
+                <p class="micro-note">
+                    <i class="fa-solid fa-circle-info"></i> Your shop will be visible once approved.
+                </p>
+            </form>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // --- PASTE FIREBASE CONFIG HERE ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUser = null;
+        let selectedRole = null;
+
+        // Check Auth State
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                // Pre-fill name if available from Google/Auth
+                if(user.displayName) {
+                    document.getElementById('c-name').value = user.displayName;
+                }
+            } else {
+                // If not logged in, send back to index.html
+                window.location.href = "index.html"; 
+            }
+        });
+
+        // --- UI LOGIC ---
+
+        // 1. Role Selection
+        window.selectRole = (role) => {
+            selectedRole = role;
+            
+            // Visual Update
+            document.querySelectorAll('.role-card').forEach(el => el.classList.remove('selected'));
+            document.getElementById(`card-${role}`).classList.add('selected');
+
+            // Show Button
+            document.getElementById('role-continue-wrapper').classList.add('show-continue');
+        };
+
+        // 2. Proceed to specific Form
+        window.proceedToSetup = () => {
+            if(!selectedRole) return;
+
+            // Hide Role Screen
+            document.getElementById('role-screen').classList.remove('active');
+            
+            // Update Headers & Show Form
+            if(selectedRole === 'customer') {
+                document.getElementById('page-title').innerText = "Complete Your Profile";
+                document.getElementById('page-subtitle').innerText = "Help us find the best shops near you";
+                document.getElementById('customer-form').classList.add('active');
+            } else {
+                document.getElementById('page-title').innerText = "Setup Your Business";
+                document.getElementById('page-subtitle').innerText = "Get your digital store ready in seconds";
+                document.getElementById('vendor-form').classList.add('active');
+            }
+        };
+
+        // 3. Chip Toggle (Interests)
+        window.toggleChip = (el) => {
+            el.classList.toggle('active');
+        };
+
+        // --- SUBMIT LOGIC ---
+
+        function toggleLoad(btnId, isLoading) {
+            const btn = document.getElementById(btnId);
+            const loader = btn.querySelector('.btn-loader');
+            const icon = btn.querySelector('i');
+            
+            if(isLoading) {
+                btn.disabled = true;
+                loader.style.display = 'block';
+                if(icon) icon.style.display = 'none';
+            } else {
+                btn.disabled = false;
+                loader.style.display = 'none';
+                if(icon) icon.style.display = 'inline-block';
+            }
+        }
+
+        window.submitCustomer = () => {
+            if(!currentUser) return;
+            const name = document.getElementById('c-name').value;
+            const address = document.getElementById('c-address').value;
+            const pincode = document.getElementById('c-pincode').value;
+            
+            // Get selected interests
+            const interests = [];
+            document.querySelectorAll('.chip.active').forEach(chip => interests.push(chip.innerText));
+
+            if(!name || !address) { alert("Please fill required fields"); return; }
+
+            toggleLoad('btn-submit-c', true);
+
+            // Save to DB
+            const updates = {};
+            updates['/users/' + currentUser.uid + '/role'] = 'customer';
+            updates['/users/' + currentUser.uid + '/profile'] = {
+                fullName: name,
+                address: address,
+                pincode: pincode,
+                interests: interests,
+                setupComplete: true
+            };
+
+            update(ref(db), updates).then(() => {
+                // REDIRECT TO CUSTOMER DASHBOARD
+                window.location.href = "dashboard.html";
+            }).catch(err => {
+                toggleLoad('btn-submit-c', false);
+                alert("Error saving profile: " + err.message);
+            });
+        };
+
+        window.submitVendor = () => {
+            if(!currentUser) return;
+            const shopName = document.getElementById('v-name').value;
+            const category = document.getElementById('v-category').value;
+            const address = document.getElementById('v-address').value;
+            const online = document.getElementById('v-online').checked;
+            const delivery = document.getElementById('v-delivery').checked;
+
+            if(!shopName || !address) { alert("Please fill required fields"); return; }
+
+            toggleLoad('btn-submit-v', true);
+
+            const updates = {};
+            updates['/users/' + currentUser.uid + '/role'] = 'vendor';
+            updates['/users/' + currentUser.uid + '/profile'] = {
+                shopName: shopName,
+                category: category,
+                address: address,
+                acceptsOnlineOrders: online,
+                providesDelivery: delivery,
+                setupComplete: true,
+                isApproved: false // Default to pending
+            };
+
+            update(ref(db), updates).then(() => {
+                // REDIRECT TO VENDOR DASHBOARD
+                window.location.href = "vendor_dashboard.html";
+            }).catch(err => {
+                toggleLoad('btn-submit-v', false);
+                alert("Error saving shop: " + err.message);
+            });
+        };
+
+    </script>
+</body>
+</html>

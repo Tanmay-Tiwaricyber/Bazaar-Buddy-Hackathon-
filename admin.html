@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bazaar Buddy - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --navy: #0C1B3C;
+            --bg: #F3F4F6;
+            --white: #ffffff;
+            --sidebar-width: 260px;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray: #6b7280;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); display: flex; min-height: 100vh; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--navy);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+        .brand { font-size: 1.5rem; font-weight: 800; margin-bottom: 3rem; display: flex; align-items: center; gap: 10px; }
+        .brand span { color: var(--primary); }
+        
+        .nav-link {
+            padding: 12px 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active { background: rgba(255, 255, 255, 0.1); color: white; }
+        .nav-link i { width: 20px; text-align: center; }
+
+        .logout-btn { margin-top: auto; background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .logout-btn:hover { background: var(--danger); color: white; }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .page-title { font-size: 1.8rem; font-weight: 800; color: var(--navy); }
+        .admin-badge { background: #dbeafe; color: #1e40af; padding: 6px 12px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; }
+
+        /* --- STAT CARDS --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 2rem; }
+        .stat-card { background: var(--white); padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .stat-val { font-size: 2rem; font-weight: 800; color: var(--navy); }
+        .stat-label { color: var(--gray); font-size: 0.9rem; font-weight: 600; }
+        
+        /* --- SECTIONS --- */
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- TABLES --- */
+        .card-container { background: var(--white); border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); overflow-x: auto; }
+        .section-header { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { text-align: left; padding: 12px; color: var(--gray); font-size: 0.85rem; border-bottom: 1px solid #eee; }
+        td { padding: 15px 12px; font-size: 0.95rem; color: var(--navy); border-bottom: 1px solid #f8f8f8; vertical-align: middle; }
+        
+        .status-chip { padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .st-pending { background: #fff7ed; color: #c2410c; }
+        .st-active, .st-accepted, .st-completed { background: #ecfdf5; color: #047857; }
+        .st-rejected { background: #fef2f2; color: #b91c1c; }
+
+        .action-btn { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; font-size: 0.8rem; margin-right: 5px; }
+        .btn-approve { background: var(--success); color: white; }
+        .btn-reject { background: #fee2e2; color: var(--danger); }
+        .btn-delete { background: white; border: 1px solid var(--border); color: var(--danger); }
+        .btn-delete:hover { background: var(--danger); color: white; }
+
+        /* --- AD FORM --- */
+        .ad-form { display: grid; grid-template-columns: 2fr 1fr auto; gap: 15px; margin-bottom: 2rem; background: #f8fafc; padding: 1.5rem; border-radius: 12px; align-items: end; }
+        .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+        .form-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+        .btn-create { background: var(--navy); color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; height: 42px;}
+
+        /* --- SETTINGS FORM --- */
+        .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .setting-box { background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .setting-title { font-weight: 700; margin-bottom: 10px; display: block; }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-bag-shopping"></i> Bazaar<span>Buddy</span>
+        </div>
+        
+        <div class="nav-link active" onclick="showSection('dash', this)">
+            <i class="fa-solid fa-chart-simple"></i> Dashboard
+        </div>
+        <div class="nav-link" onclick="showSection('orders', this)">
+            <i class="fa-solid fa-clipboard-list"></i> Order Monitor
+        </div>
+        <div class="nav-link" onclick="showSection('approvals', this)">
+            <i class="fa-solid fa-shop"></i> Approvals <span id="pending-badge" style="background:var(--primary); font-size:0.7rem; padding:2px 6px; border-radius:10px; margin-left:auto; display:none">0</span>
+        </div>
+        <div class="nav-link" onclick="showSection('reviews', this)">
+            <i class="fa-solid fa-star-half-stroke"></i> Moderation
+        </div>
+        <div class="nav-link" onclick="showSection('ads', this)">
+            <i class="fa-solid fa-bullhorn"></i> Ad Manager
+        </div>
+        <div class="nav-link" onclick="showSection('settings', this)">
+            <i class="fa-solid fa-gear"></i> Settings
+        </div>
+
+        <div class="nav-link logout-btn" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="header">
+            <div class="page-title">Admin Console</div>
+            <div class="admin-badge">SUPER ADMIN</div>
+        </div>
+
+        <div id="sec-dash" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fa-solid fa-wallet stat-icon" style="color:#10b981"></i>
+                    <div class="stat-val">₹<span id="st-revenue">0</span></div>
+                    <div class="stat-label">Total Platform Volume</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-store stat-icon" style="color:#FF6B00"></i>
+                    <div class="stat-val" id="st-vendors">0</div>
+                    <div class="stat-label">Active Vendors</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-box-open stat-icon" style="color:#3b82f6"></i>
+                    <div class="stat-val" id="st-orders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-users stat-icon" style="color:#8b5cf6"></i>
+                    <div class="stat-val" id="st-users">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+            </div>
+            
+            <div class="card-container">
+                <div class="section-header">Recent Registrations</div>
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Role</th><th>Status</th><th>Joined</th></tr>
+                    </thead>
+                    <tbody id="users-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="sec-orders" class="section">
+            <div class="card-container">
+                <div class="section-header">
+                    <span>Global Order Feed</span>
+                    <button class="action-btn" onclick="loadDashboardData()" style="background:#eee">Refresh</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Shop</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="global-orders-table"></tbody>
+                </table>
+                <div id="no-orders" style="text-align:center; padding:20px; color:#aaa; display:none;">No orders found</div>
+            </div>
+        </div>
+
+        <div id="sec-approvals" class="section">
+            <div class="card-container">
+                <div class="section-header">Pending Shop Approvals</div>
+                <table>
+                    <thead>
+                        <tr><th>Shop Name</th><th>Owner</th><th>Category</th><th>Address</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="approvals-table"></tbody>
+                </table>
+                <div id="no-approvals" style="text-align:center; padding:20px; color:#aaa; display:none;">No pending approvals</div>
+            </div>
+        </div>
+
+        <div id="sec-reviews" class="section">
+            <div class="card-container">
+                <div class="section-header">Latest Product Reviews</div>
+                <table>
+                    <thead>
+                        <tr><th>Product</th><th>User</th><th>Review</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="reviews-table"></tbody>
+                </table>
+                <div id="no-reviews" style="text-align:center; padding:20px; color:#aaa; display:none;">No reviews found</div>
+            </div>
+        </div>
+
+        <div id="sec-ads" class="section">
+            <div class="card-container">
+                <div class="section-header">Promotional Banners</div>
+                <div class="ad-form">
+                    <div class="form-group">
+                        <label>Offer Title</label>
+                        <input type="text" id="ad-title" class="form-input" placeholder="e.g. 50% Off Sale">
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL</label>
+                        <input type="text" id="ad-img" class="form-input" placeholder="https://...">
+                    </div>
+                    <button class="btn-create" onclick="createAd()">Launch Ad</button>
+                </div>
+                <div id="ads-list"></div>
+            </div>
+        </div>
+
+        <div id="sec-settings" class="section">
+            <div class="card-container">
+                <div class="section-header">Platform Configuration</div>
+                <div class="settings-grid">
+                    <div class="setting-box">
+                        <label class="setting-title">Platform Fee (₹)</label>
+                        <input type="number" id="conf-fee" class="form-input" value="2">
+                        <button class="btn-create" style="margin-top:10px; width:100%" onclick="saveSettings()">Update Fee</button>
+                    </div>
+                    <div class="setting-box">
+                        <label class="setting-title">System Status</label>
+                        <select id="conf-status" class="form-input">
+                            <option value="active">Active</option>
+                            <option value="maintenance">Maintenance Mode</option>
+                        </select>
+                        <button class="btn-create" style="margin-top:10px; width:100%; background:#64748b" onclick="saveSettings()">Save Status</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, onValue, update, push, remove, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // Auth Guard
+        onAuthStateChanged(auth, (user) => {
+            if (!user) window.location.href = "index.html";
+            else {
+                loadDashboardData();
+                loadConfig();
+            }
+        });
+
+        // Navigation
+        window.showSection = (secId, el) => {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('sec-' + secId).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+        };
+
+        // --- MASTER DATA LOADER ---
+        function loadDashboardData() {
+            const usersRef = ref(db, 'users');
+            
+            onValue(usersRef, (snapshot) => {
+                let totalRevenue = 0;
+                let vendorCount = 0;
+                let totalOrders = 0;
+                let pendingApprovals = 0;
+                
+                const allOrders = [];
+                const allReviews = [];
+
+                // Tables
+                const approvalsTable = document.getElementById('approvals-table');
+                const usersTable = document.getElementById('users-table');
+                approvalsTable.innerHTML = "";
+                usersTable.innerHTML = "";
+
+                if(snapshot.exists()) {
+                    snapshot.forEach(child => {
+                        const uid = child.key;
+                        const u = child.val();
+                        const role = u.role || 'customer';
+
+                        // 1. User & Vendor Stats
+                        if(role === 'vendor' && u.profile && u.profile.isApproved) vendorCount++;
+                        
+                        // 2. Pending Approvals
+                        if(role === 'vendor' && u.profile && u.profile.isApproved === false) {
+                            pendingApprovals++;
+                            renderApprovalRow(uid, u, approvalsTable);
+                        }
+
+                        // 3. User Table
+                        renderUserRow(uid, u, usersTable);
+
+                        // 4. Aggregating Orders (From Vendors)
+                        if(role === 'vendor' && u.orders) {
+                            Object.keys(u.orders).forEach(oid => {
+                                const o = u.orders[oid];
+                                allOrders.push({ ...o, id: oid, vendorId: uid });
+                                if(o.status === 'accepted' || o.status === 'completed') totalRevenue += (o.total || 0);
+                            });
+                        }
+
+                        // 5. Aggregating Reviews (From Vendor -> Products -> Reviews)
+                        if(role === 'vendor' && u.products) {
+                            Object.keys(u.products).forEach(pid => {
+                                const prod = u.products[pid];
+                                if(prod.reviews) {
+                                    Object.keys(prod.reviews).forEach(rid => {
+                                        const r = prod.reviews[rid];
+                                        allReviews.push({ ...r, id: rid, prodName: prod.name, path: `users/${uid}/products/${pid}/reviews/${rid}` });
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+
+                // Update Stats
+                document.getElementById('st-revenue').innerText = totalRevenue;
+                document.getElementById('st-vendors').innerText = vendorCount;
+                document.getElementById('st-users').innerText = snapshot.size;
+                document.getElementById('st-orders').innerText = allOrders.length;
+
+                // Update Order Table
+                renderOrderTable(allOrders);
+                
+                // Update Review Table
+                renderReviewTable(allReviews);
+
+                // Badges
+                const badge = document.getElementById('pending-badge');
+                if(pendingApprovals > 0) {
+                    badge.style.display = 'inline-block';
+                    badge.innerText = pendingApprovals;
+                    document.getElementById('no-approvals').style.display = 'none';
+                } else {
+                    badge.style.display = 'none';
+                    document.getElementById('no-approvals').style.display = 'block';
+                }
+            });
+
+            loadAds();
+        }
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderOrderTable(orders) {
+            const table = document.getElementById('global-orders-table');
+            table.innerHTML = "";
+            // Sort newest first
+            orders.sort((a,b) => b.timestamp - a.timestamp);
+
+            if(orders.length === 0) {
+                document.getElementById('no-orders').style.display = 'block';
+                return;
+            }
+            document.getElementById('no-orders').style.display = 'none';
+
+            orders.forEach(o => {
+                const tr = document.createElement('tr');
+                const statusClass = `st-${o.status}`;
+                tr.innerHTML = `
+                    <td style="font-family:monospace">#${o.id.slice(-5).toUpperCase()}</td>
+                    <td>${o.customerName}</td>
+                    <td>${o.shopName || 'Vendor'}</td>
+                    <td style="font-weight:700">₹${o.total}</td>
+                    <td><span class="status-chip ${statusClass}">${o.status}</span></td>
+                    <td>${new Date(o.timestamp).toLocaleDateString()}</td>
+                `;
+                table.appendChild(tr);
+            });
+        }
+
+        function renderReviewTable(reviews) {
+            const table = document.getElementById('reviews-table');
+            table.innerHTML = "";
+            reviews.sort((a,b) => b.timestamp - a.timestamp);
+
+            if(reviews.length === 0) {
+                document.getElementById('no-reviews').style.display = 'block';
+                return;
+            }
+            document.getElementById('no-reviews').style.display = 'none';
+
+            reviews.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight:700">${r.prodName}</td>
+                    <td>${r.user}</td>
+                    <td style="max-width:200px; color:#555">${r.text}</td>
+                    <td>
+                        <button class="action-btn btn-delete" onclick="deleteReview('${r.path}')"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                table.appendChild(tr);
+            });
+        }
+
+        function renderApprovalRow(uid, data, container) {
+            const p = data.profile;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="font-weight:700">${p.shopName}</td>
+                <td>${data.name || 'User'}</td>
+                <td>${p.category}</td>
+                <td>${p.address}</td>
+                <td>
+                    <button class="action-btn btn-approve" onclick="approveShop('${uid}')">Approve</button>
+                    <button class="action-btn btn-reject" onclick="rejectShop('${uid}')">Reject</button>
+                </td>
+            `;
+            container.appendChild(tr);
+        }
+
+        function renderUserRow(uid, data, container) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${data.name || 'Unknown'}<br><span style="font-size:0.7rem; color:#aaa">${uid.slice(0,8)}...</span></td>
+                <td style="text-transform:capitalize">${data.role || 'Customer'}</td>
+                <td><span class="status-chip st-active">Active</span></td>
+                <td>${new Date(data.createdAt || Date.now()).toLocaleDateString()}</td>
+            `;
+            container.appendChild(tr);
+        }
+
+        // --- ACTIONS ---
+        window.approveShop = (uid) => {
+            if(confirm("Approve this shop?")) update(ref(db, 'users/' + uid + '/profile'), { isApproved: true });
+        };
+
+        window.rejectShop = (uid) => {
+            if(confirm("Reject application?")) update(ref(db, 'users/' + uid), { role: 'customer' });
+        };
+
+        window.deleteReview = (path) => {
+            if(confirm("Delete this review content?")) remove(ref(db, path));
+        }
+
+        // --- ADS & CONFIG ---
+        function loadAds() {
+            onValue(ref(db, 'promotions'), (snap) => {
+                const list = document.getElementById('ads-list');
+                list.innerHTML = "";
+                if(snap.exists()) {
+                    snap.forEach(child => {
+                        const ad = child.val();
+                        const div = document.createElement('div');
+                        div.style = "background:white; padding:10px; margin-top:10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;";
+                        div.innerHTML = `
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <img src="${ad.image}" style="width:50px; height:50px; object-fit:cover; border-radius:4px;">
+                                <strong>${ad.title}</strong>
+                            </div>
+                            <button class="action-btn btn-delete" onclick="deleteAd('${child.key}')"><i class="fa-solid fa-trash"></i></button>
+                        `;
+                        list.appendChild(div);
+                    });
+                }
+            });
+        }
+
+        window.createAd = () => {
+            const title = document.getElementById('ad-title').value;
+            const img = document.getElementById('ad-img').value;
+            if(!title || !img) return alert("Fill all fields");
+            push(ref(db, 'promotions'), { title, image: img, timestamp: Date.now() });
+        };
+
+        window.deleteAd = (key) => {
+            if(confirm("Remove ad?")) remove(ref(db, 'promotions/' + key));
+        };
+
+        // --- SETTINGS ---
+        function loadConfig() {
+            onValue(ref(db, 'config'), (snap) => {
+                if(snap.exists()) {
+                    const conf = snap.val();
+                    if(conf.platformFee) document.getElementById('conf-fee').value = conf.platformFee;
+                    if(conf.systemStatus) document.getElementById('conf-status').value = conf.systemStatus;
+                }
+            });
+        }
+
+        window.saveSettings = () => {
+            const fee = document.getElementById('conf-fee').value;
+            const status = document.getElementById('conf-status').value;
+            update(ref(db, 'config'), { platformFee: fee, systemStatus: status })
+                .then(() => alert("Settings Saved!"));
+        }
+
+        window.logout = () => signOut(auth).then(() => window.location.href = "index.html");
+
+    </script>
+</body>
+</html>

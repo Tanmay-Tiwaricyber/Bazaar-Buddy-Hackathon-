@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Insights</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --navy: #0C1B3C;
+            --bg: #F6F6F6;
+            --white: #ffffff;
+            --gray: #9ca3af;
+            --border: #e5e7eb;
+            --radius: 20px;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 90px; }
+
+        /* --- HEADER --- */
+        .header {
+            background: var(--white);
+            padding: 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .page-title { font-size: 1.2rem; font-weight: 800; color: var(--navy); }
+        .date-display { font-size: 0.8rem; color: var(--gray); font-weight: 600; }
+
+        /* --- FILTER TABS --- */
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 1rem 1.5rem;
+        }
+        .tab {
+            background: var(--white);
+            border: 1px solid var(--border);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+        /* --- METRIC CARDS --- */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 0 1.5rem 1.5rem;
+        }
+        .metric-card {
+            background: var(--white);
+            padding: 1.2rem;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .m-icon { font-size: 1.2rem; color: var(--primary); margin-bottom: 8px; }
+        .m-value { font-size: 1.3rem; font-weight: 800; color: var(--navy); }
+        .m-label { font-size: 0.75rem; color: var(--gray); font-weight: 600; }
+
+        /* --- CHART CONTAINERS --- */
+        .chart-section {
+            background: var(--white);
+            margin: 0 1.5rem 1.5rem;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .chart-title { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 1rem; }
+
+        /* --- TOP ITEMS --- */
+        .list-section { padding: 0 1.5rem; }
+        .list-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--white); padding: 15px; border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        .item-left { display: flex; gap: 12px; align-items: center; }
+        .rank { width: 24px; height: 24px; background: #FFEDD5; color: var(--primary); border-radius: 50%; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .i-name { font-weight: 700; color: var(--navy); font-size: 0.9rem; }
+        .i-count { font-size: 0.8rem; color: var(--gray); }
+        .i-rev { font-weight: 700; color: var(--success); font-size: 0.9rem; }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%;
+            background: var(--white); padding: 12px 20px;
+            display: flex; justify-content: space-around;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 20px; border-top-right-radius: 20px;
+            z-index: 50;
+        }
+        .nav-item { text-align: center; color: var(--gray); font-size: 0.7rem; cursor: pointer; }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); }
+
+        .loader-box { text-align: center; padding: 2rem; color: #aaa; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="page-title">Analytics</div>
+        <div class="date-display" id="current-date">Today</div>
+    </div>
+
+    <div class="filter-tabs">
+        <div class="tab" onclick="changeFilter('today', this)">Today</div>
+        <div class="tab active" onclick="changeFilter('week', this)">7 Days</div>
+        <div class="tab" onclick="changeFilter('month', this)">30 Days</div>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <i class="fa-solid fa-indian-rupee-sign m-icon"></i>
+            <div class="m-value" id="disp-revenue">₹0</div>
+            <div class="m-label">Total Revenue</div>
+        </div>
+        <div class="metric-card">
+            <i class="fa-solid fa-bag-shopping m-icon"></i>
+            <div class="m-value" id="disp-orders">0</div>
+            <div class="m-label">Orders Delivered</div>
+        </div>
+        <div class="metric-card">
+            <i class="fa-solid fa-chart-line m-icon"></i>
+            <div class="m-value" id="disp-avg">₹0</div>
+            <div class="m-label">Avg Order Value</div>
+        </div>
+        <div class="metric-card">
+            <i class="fa-solid fa-thumbs-up m-icon"></i>
+            <div class="m-value" id="disp-rate">100%</div>
+            <div class="m-label">Completion Rate</div>
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-title">Revenue Trend</div>
+        <canvas id="revenueChart"></canvas>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-title">Order Status</div>
+        <div style="width: 200px; margin: 0 auto;">
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+    <div class="list-section" id="top-products">
+        <div class="chart-title" style="padding-left: 5px;">Top Selling Items</div>
+        <div class="loader-box">Calculating...</div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='vendor_dashboard.html'">
+            <i class="fa-solid fa-chart-pie"></i>Dash
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_orders.html'">
+            <i class="fa-solid fa-box-open"></i>Orders
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_inventory.html'">
+            <i class="fa-solid fa-list-check"></i>Items
+        </div>
+        <div class="nav-item active" onclick="window.location.href='vendor_insights.html'">
+            <i class="fa-solid fa-chart-line"></i>Insights
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_profile.html'">
+            <i class="fa-regular fa-user"></i>Profile
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUid = null;
+        let allOrders = [];
+        let revenueChartInstance = null;
+        let statusChartInstance = null;
+
+        // 1. Auth Check
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUid = user.uid;
+                fetchData();
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        // 2. Fetch All Orders
+        function fetchData() {
+            const ordersRef = ref(db, 'users/' + currentUid + '/orders');
+            onValue(ordersRef, (snapshot) => {
+                allOrders = [];
+                if (snapshot.exists()) {
+                    snapshot.forEach(child => {
+                        allOrders.push(child.val());
+                    });
+                }
+                // Initial Load (Default: Week)
+                processData('week');
+            });
+        }
+
+        // 3. Filter & Process Logic
+        window.changeFilter = (range, btn) => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            processData(range);
+        };
+
+        function processData(range) {
+            const now = Date.now();
+            let cutoff = 0;
+
+            if(range === 'today') cutoff = now - (24 * 60 * 60 * 1000);
+            else if(range === 'week') cutoff = now - (7 * 24 * 60 * 60 * 1000);
+            else if(range === 'month') cutoff = now - (30 * 24 * 60 * 60 * 1000);
+
+            // Filter Orders by Date
+            const filteredOrders = allOrders.filter(o => o.timestamp >= cutoff);
+
+            // Calculate Metrics
+            let revenue = 0;
+            let completedOrders = 0;
+            let acceptedOrders = 0;
+            let rejectedOrders = 0;
+            let totalProcessed = 0;
+
+            let itemCounts = {}; // For top products
+
+            filteredOrders.forEach(o => {
+                // Count status
+                if(o.status === 'completed' || o.status === 'accepted') {
+                    revenue += (o.total || 0);
+                    completedOrders++;
+                    acceptedOrders++;
+                    totalProcessed++;
+                    
+                    // Simple item parsing logic (Splitting by comma)
+                    if(o.items) {
+                        const items = o.items.split(',');
+                        items.forEach(i => {
+                            const name = i.trim(); // Simplified, ideally regex to remove "2x"
+                            itemCounts[name] = (itemCounts[name] || 0) + 1;
+                        });
+                    }
+                } else if (o.status === 'rejected') {
+                    rejectedOrders++;
+                    totalProcessed++;
+                }
+            });
+
+            // Update UI Cards
+            document.getElementById('disp-revenue').innerText = `₹${revenue}`;
+            document.getElementById('disp-orders').innerText = completedOrders;
+            document.getElementById('disp-avg').innerText = completedOrders > 0 ? `₹${Math.round(revenue/completedOrders)}` : '₹0';
+            
+            const rate = totalProcessed > 0 ? Math.round((acceptedOrders / totalProcessed) * 100) : 100;
+            document.getElementById('disp-rate').innerText = `${rate}%`;
+
+            // Update Charts
+            renderCharts(filteredOrders, acceptedOrders, rejectedOrders);
+            renderTopItems(itemCounts);
+        }
+
+        // 4. Chart Rendering
+        function renderCharts(orders, acc, rej) {
+            const ctxRev = document.getElementById('revenueChart').getContext('2d');
+            const ctxStat = document.getElementById('statusChart').getContext('2d');
+
+            // --- A. Revenue Line Chart Data Preparation ---
+            // Group by Day (Simplified)
+            const dateMap = {};
+            orders.forEach(o => {
+                if(o.status === 'accepted' || o.status === 'completed') {
+                    const d = new Date(o.timestamp).toLocaleDateString('en-US', { weekday: 'short' });
+                    dateMap[d] = (dateMap[d] || 0) + o.total;
+                }
+            });
+
+            const labels = Object.keys(dateMap);
+            const dataRev = Object.values(dateMap);
+
+            // Destroy old chart if exists
+            if(revenueChartInstance) revenueChartInstance.destroy();
+
+            revenueChartInstance = new Chart(ctxRev, {
+                type: 'line',
+                data: {
+                    labels: labels.length > 0 ? labels : ['No Data'],
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: dataRev.length > 0 ? dataRev : [0],
+                        borderColor: '#FF6B00',
+                        backgroundColor: 'rgba(255, 107, 0, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { plugins: { legend: {display: false} }, scales: { y: { beginAtZero: true } } }
+            });
+
+            // --- B. Status Doughnut Chart ---
+            if(statusChartInstance) statusChartInstance.destroy();
+
+            statusChartInstance = new Chart(ctxStat, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Accepted', 'Rejected'],
+                    datasets: [{
+                        data: [acc, rej],
+                        backgroundColor: ['#0C1B3C', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        // 5. Render Top Items
+        function renderTopItems(itemCounts) {
+            const container = document.getElementById('top-products');
+            container.innerHTML = `<div class="chart-title" style="padding-left: 5px;">Top Selling Items</div>`;
+
+            // Sort items by count
+            const sortedItems = Object.entries(itemCounts).sort((a, b) => b[1] - a[1]).slice(0, 5); // Top 5
+
+            if(sortedItems.length === 0) {
+                container.innerHTML += `<div class="loader-box">No sales data yet.</div>`;
+                return;
+            }
+
+            let rank = 1;
+            sortedItems.forEach(([name, count]) => {
+                const div = document.createElement('div');
+                div.className = 'list-item';
+                div.innerHTML = `
+                    <div class="item-left">
+                        <div class="rank">${rank++}</div>
+                        <div>
+                            <div class="i-name">${name}</div>
+                            <div class="i-count">${count} Orders</div>
+                        </div>
+                    </div>
+                    <div class="i-rev">Best Seller</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+    </script>
+</body>
+</html>

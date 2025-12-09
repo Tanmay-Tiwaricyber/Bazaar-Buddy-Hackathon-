@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+      <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --navy: #0C1B3C;
+            --bg: #F6F6F6;
+            --white: #ffffff;
+            --gray: #9ca3af;
+            --border: #e5e7eb;
+            --radius: 16px;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 90px; }
+
+        /* --- HEADER --- */
+        .header {
+            background: var(--white);
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .page-title { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
+
+        /* --- TABS --- */
+        .tabs {
+            display: flex;
+            padding: 1rem 1.5rem 0.5rem;
+            gap: 15px;
+            border-bottom: 1px solid #eee;
+            background: var(--bg);
+        }
+        .tab {
+            padding-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        /* --- ORDER LIST --- */
+        .orders-container { padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 15px; }
+
+        .order-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Shop Header inside Card */
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .shop-flex { display: flex; gap: 10px; align-items: center; }
+        .shop-logo { width: 45px; height: 45px; border-radius: 8px; background: #eee; object-fit: cover; }
+        .shop-name { font-size: 1rem; font-weight: 700; color: var(--navy); line-height: 1.2; }
+        .order-time { font-size: 0.75rem; color: var(--gray); }
+
+        /* Status Badge */
+        .status-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 50px;
+            text-transform: uppercase;
+        }
+        .st-pending { background: #fff7ed; color: var(--warning); border: 1px solid #ffedd5; }
+        .st-accepted { background: #eff6ff; color: var(--info); border: 1px solid #dbeafe; }
+        .st-completed { background: #ecfdf5; color: var(--success); border: 1px solid #d1fae5; }
+        .st-rejected { background: #fef2f2; color: var(--danger); border: 1px solid #fee2e2; }
+
+        /* Items List */
+        .order-items {
+            font-size: 0.9rem;
+            color: #555;
+            background: #f9fafb;
+            padding: 10px;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px dashed #eee;
+            padding-top: 10px;
+        }
+        .total-price { font-size: 1rem; font-weight: 800; color: var(--navy); }
+        .btn-reorder {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 50;
+        }
+        .nav-item { text-align: center; color: var(--gray); font-size: 0.7rem; cursor: pointer; }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 4rem 2rem; color: #aaa; }
+        .empty-state i { font-size: 3rem; margin-bottom: 1rem; color: #ddd; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <i class="fa-solid fa-arrow-left" style="font-size:1.2rem; cursor:pointer;" onclick="window.location.href='dashboard.html'"></i>
+        <div class="page-title">Your Orders</div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active">All Orders</div>
+        <div class="tab">Active</div>
+        <div class="tab">History</div>
+    </div>
+
+    <div class="orders-container" id="orders-list">
+        <div style="text-align:center; padding:2rem;">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Loading orders...
+        </div>
+    </div>
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='dashboard.html'">
+            <i class="ri-home-3-line"></i>Home
+        </div>
+        <div class="nav-item" onclick="window.location.href='orders.html'">
+            <i class="ri-shopping-bag-2-line"></i>Orders
+        </div>
+        <div class="nav-item" onclick="window.location.href='cart.html'">
+            <i class="ri-shopping-basket-2-line"></i>Cart
+        </div>
+        <div class="nav-item" onclick="window.location.href='profile.html'">
+            <i class="ri-user-smile-line"></i>Profile
+        </div>
+    </div>
+
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUid = null;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUid = user.uid;
+                fetchOrders();
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        // 1. Fetch Orders from Realtime Database
+        function fetchOrders() {
+            const ordersRef = ref(db, 'users/' + currentUid + '/orders');
+            
+            onValue(ordersRef, async (snapshot) => {
+                const container = document.getElementById('orders-list');
+                container.innerHTML = "";
+
+                if (snapshot.exists()) {
+                    const orders = [];
+                    
+                    snapshot.forEach(child => {
+                        const orderData = child.val();
+                        // Add order ID from Key
+                        orders.push({ id: child.key, ...orderData });
+                    });
+
+                    // Sort by timestamp (Newest first)
+                    orders.sort((a, b) => b.timestamp - a.timestamp);
+
+                    // We need to fetch Shop Names properly
+                    // Since 'shopName' might be "Multiple Shops" or empty if not saved correctly
+                    // We will iterate and render.
+                    for (const order of orders) {
+                        // If shop name is generic/missing, try to fetch it if vendorId exists
+                        if(!order.shopName || order.shopName === "Multiple Shops") {
+                            // Logic: In a complex app, you'd store vendorId in the order.
+                            // For this hackathon scope, we rely on what was saved in cart.html
+                            // If cart.html saved "Multiple Shops", we show that.
+                        }
+                        renderOrderCard(order, container);
+                    }
+
+                } else {
+                    renderEmptyState(container);
+                }
+            });
+        }
+
+        // 2. Render Card
+        function renderOrderCard(order, container) {
+            // Determine Status Style
+            let badgeClass = "st-pending";
+            let statusText = "Pending";
+
+            if(order.status === 'accepted') { badgeClass = "st-accepted"; statusText = "Cooking"; }
+            else if(order.status === 'completed') { badgeClass = "st-completed"; statusText = "Delivered"; }
+            else if(order.status === 'rejected') { badgeClass = "st-rejected"; statusText = "Cancelled"; }
+            else { statusText = order.status; } // Default
+
+            // Format Date
+            const dateObj = new Date(order.timestamp || Date.now());
+            const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
+
+            // Shop Name Logic
+            const displayShopName = order.shopName || "Bazaar Vendor";
+            // Generate Avatar based on Shop Name
+            const shopLogoUrl = `https://ui-avatars.com/api/?name=${displayShopName}&background=random&color=fff`;
+
+            const div = document.createElement('div');
+            div.className = 'order-card';
+            div.innerHTML = `
+                <div class="card-top">
+                    <div class="shop-flex">
+                        <img src="${shopLogoUrl}" class="shop-logo">
+                        <div>
+                            <div class="shop-name">${displayShopName}</div>
+                            <div class="order-time">Order #${order.id.slice(-5).toUpperCase()} • ${dateStr}</div>
+                        </div>
+                    </div>
+                    <div class="status-badge ${badgeClass}">${statusText}</div>
+                </div>
+
+                <div class="order-items">
+                    ${order.items || "Items list unavailable"}
+                </div>
+
+                <div class="card-footer">
+                    <div class="total-price">₹${order.total} <span style="font-size:0.7rem; font-weight:400; color:#888;">(${order.paymentMode})</span></div>
+                    <button class="btn-reorder">Reorder <i class="fa-solid fa-rotate-right"></i></button>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function renderEmptyState(container) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-solid fa-receipt"></i>
+                    <h3>No past orders</h3>
+                    <p>Go ahead and order something delicious!</p>
+                    <button onclick="window.location.href='dashboard.html'" style="margin-top:10px; padding:10px 20px; background:var(--primary); color:white; border:none; border-radius:50px; cursor:pointer;">Order Now</button>
+                </div>
+            `;
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --navy: #0C1B3C;
+            --bg: #F6F6F6;
+            --white: #ffffff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius: 20px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 90px; }
+
+        /* --- HEADER --- */
+        .vendor-header {
+            background: var(--white);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .shop-brand { display: flex; align-items: center; gap: 10px; }
+        .shop-logo { width: 45px; height: 45px; border-radius: 8px; background: #eee; object-fit: cover; }
+        .shop-name { font-weight: 800; color: var(--navy); font-size: 1.1rem; line-height: 1.2; }
+        .shop-cat { font-size: 0.8rem; color: #888; font-weight: 500; }
+
+        /* TOGGLE SWITCH */
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--success); }
+        input:checked + .slider:before { transform: translateX(24px); }
+        .status-label { font-size: 0.7rem; text-align: right; margin-top: 4px; font-weight: 700; color: var(--success); }
+
+        /* --- STATS CARD --- */
+        .stats-wrapper { padding: 1.5rem; }
+        .stats-card {
+            background: var(--navy);
+            color: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(12, 27, 60, 0.2);
+        }
+        .stat-item h2 { font-size: 1.8rem; margin-bottom: 2px; }
+        .stat-item p { font-size: 0.8rem; opacity: 0.7; }
+        .divider { width: 1px; height: 40px; background: rgba(255,255,255,0.2); }
+
+        /* --- QUICK ACTIONS --- */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 0 1.5rem 1.5rem;
+        }
+        .q-btn {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1rem 0.5rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .q-btn:hover { transform: translateY(-3px); }
+        .q-icon { font-size: 1.4rem; color: var(--primary); margin-bottom: 8px; display: block; }
+        .q-text { font-size: 0.75rem; font-weight: 600; color: var(--navy); }
+
+        /* --- LIVE ORDERS --- */
+        .section-header { padding: 0 1.5rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .section-title { font-weight: 700; color: var(--navy); font-size: 1.1rem; }
+        
+        .orders-list { padding: 0 1.5rem; display: flex; flex-direction: column; gap: 1rem; min-height: 200px; }
+        
+        .order-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            border-left: 5px solid var(--primary);
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .order-top { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .order-id { font-weight: 800; color: var(--navy); }
+        .order-badge { background: #FFEDD5; color: var(--primary); padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+        
+        .order-details { font-size: 0.9rem; color: #555; margin-bottom: 15px; line-height: 1.5; }
+        .customer-name { font-weight: 600; color: var(--navy); }
+
+        .order-actions { display: flex; gap: 10px; }
+        .btn-accept { flex: 1; background: var(--navy); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-reject { flex: 1; background: white; color: var(--danger); border: 1px solid var(--danger); padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;}
+        .btn-accept:active, .btn-reject:active { transform: scale(0.95); }
+
+        /* Empty State */
+        .empty-state { text-align: center; color: #aaa; padding: 2rem; }
+        .empty-state i { font-size: 2rem; margin-bottom: 10px; display: block; }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 50;
+        }
+        .nav-item { text-align: center; color: var(--gray); font-size: 0.7rem; cursor: pointer; }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--navy); }
+
+    </style>
+</head>
+<body>
+
+    <div class="vendor-header">
+        <div class="shop-brand">
+            <img src="https://ui-avatars.com/api/?name=Vendor&background=random" class="shop-logo" id="v-logo">
+            <div>
+                <div class="shop-name" id="v-name">Loading...</div>
+                <div class="shop-cat" id="v-cat">...</div>
+            </div>
+        </div>
+        <div>
+            <label class="switch">
+                <input type="checkbox" id="status-toggle">
+                <span class="slider"></span>
+            </label>
+            <div class="status-label" id="status-text">OFFLINE</div>
+        </div>
+    </div>
+
+    <div class="stats-wrapper">
+        <div class="stats-card">
+            <div class="stat-item">
+                <h2 id="revenue-display">₹0</h2>
+                <p>Revenue</p>
+            </div>
+            <div class="divider"></div>
+            <div class="stat-item">
+                <h2 id="orders-count-display">0</h2>
+                <p>Total Orders</p>
+            </div>
+            <div class="divider"></div>
+            <div class="stat-item">
+                <h2 id="rating-display">4.5</h2>
+                <p>Rating</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-grid">
+        <div class="q-btn" onclick="window.location.href='vendor_inventory.html'">
+            <i class="fa-solid fa-plus q-icon"></i>
+            <span class="q-text">Add Product</span>
+        </div>
+        <div class="q-btn" onclick="window.location.href='vendor_inventory.html'">
+            <i class="fa-solid fa-boxes-stacked q-icon"></i>
+            <span class="q-text">Inventory</span>
+        </div>
+        <div class="q-btn">
+            <i class="fa-solid fa-wallet q-icon"></i>
+            <span class="q-text">Payments</span>
+        </div>
+        <div class="q-btn">
+            <i class="fa-solid fa-bullhorn q-icon"></i>
+            <span class="q-text">Promote</span>
+        </div>
+        <div class="q-btn" onclick="window.location.href='vendor_orders.html'">
+            <i class="fa-solid fa-clipboard-list q-icon"></i>
+            <span class="q-text">History</span>
+        </div>
+        <div class="q-btn">
+            <i class="fa-solid fa-users q-icon"></i>
+            <span class="q-text">Customers</span>
+        </div>
+    </div>
+
+    <div class="section-header">
+        <div class="section-title">Live Orders <span id="live-count">(0)</span></div>
+        <a href="vendor_orders.html" style="color: var(--primary); text-decoration: none; font-size: 0.8rem; font-weight: 600;">View All</a>
+    </div>
+
+    <div class="orders-list" id="orders-container">
+        <div class="empty-state">
+            <div class="loader" style="margin: 0 auto; border: 3px solid #eee; border-top: 3px solid var(--primary); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite;"></div>
+            <br>Connecting to Live Orders...
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="window.location.href='vendor_dashboard.html'">
+            <i class="fa-solid fa-chart-pie"></i>Dash
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_orders.html'">
+            <i class="fa-solid fa-box-open"></i>Orders
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_inventory.html'">
+            <i class="fa-solid fa-list-check"></i>Items
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_insights.html'">
+            <i class="fa-solid fa-chart-line"></i>Insights
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_profile.html'">
+            <i class="fa-regular fa-user"></i>Profile
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, get, update, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUid = null;
+
+        // 1. AUTH CHECK
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUid = user.uid;
+                loadProfile(currentUid);
+                loadRealtimeOrders(currentUid);
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        // 2. LOAD PROFILE & TOGGLE
+        function loadProfile(uid) {
+            const userRef = ref(db, 'users/' + uid + '/profile');
+            onValue(userRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    document.getElementById('v-name').innerText = data.shopName || "My Shop";
+                    document.getElementById('v-cat').innerText = data.category || "General";
+                    
+                    if(data.logo) document.getElementById('v-logo').src = data.logo;
+                    else document.getElementById('v-logo').src = `https://ui-avatars.com/api/?name=${data.shopName || 'Shop'}&background=FF6B00&color=fff`;
+                    
+                    const isOpen = data.isOpen || false;
+                    document.getElementById('status-toggle').checked = isOpen;
+                    updateStatusText(isOpen);
+                }
+            });
+        }
+
+        // 3. LOAD ORDERS (Live & Stats Calculation)
+        function loadRealtimeOrders(uid) {
+            const ordersRef = ref(db, 'users/' + uid + '/orders');
+            const container = document.getElementById('orders-container');
+
+            onValue(ordersRef, (snapshot) => {
+                container.innerHTML = ""; 
+                let pendingCount = 0;
+                let totalRevenue = 0;
+                let totalOrders = 0;
+
+                if (snapshot.exists()) {
+                    snapshot.forEach((childSnapshot) => {
+                        const orderId = childSnapshot.key;
+                        const order = childSnapshot.val();
+
+                        // A. Calculate Stats
+                        if(order.status === 'accepted' || order.status === 'completed') {
+                            totalRevenue += (order.total || 0);
+                            totalOrders++;
+                        }
+
+                        // B. Render Pending Orders
+                        if(order.status === 'pending') {
+                            pendingCount++;
+                            renderOrderCard(orderId, order, container);
+                        }
+                    });
+                }
+
+                // Update UI Stats
+                document.getElementById('revenue-display').innerText = `₹${totalRevenue}`;
+                document.getElementById('orders-count-display').innerText = totalOrders;
+                document.getElementById('live-count').innerText = `(${pendingCount})`;
+
+                // Empty State
+                if(pendingCount === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fa-solid fa-mug-hot"></i>
+                            <p>No new orders right now.</p>
+                            <small style="opacity:0.6">Waiting for customers...</small>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // 4. RENDER HELPER
+        function renderOrderCard(id, data, container) {
+            const div = document.createElement('div');
+            div.className = 'order-card';
+            div.innerHTML = `
+                <div class="order-top">
+                    <span class="order-id">#${id.slice(-4).toUpperCase()}</span>
+                    <span class="order-badge">NEW</span>
+                </div>
+                <div class="order-details">
+                    <div class="customer-name">${data.customerName || 'Guest'}</div>
+                    <div>${data.items || 'Items...'}</div>
+                    <div style="font-weight: 700; margin-top: 5px;">Total: ₹${data.total} • ${data.paymentMode || 'COD'}</div>
+                    <div style="font-size:0.75rem; color:#888; margin-top:2px;">${data.address || 'No Address'}</div>
+                </div>
+                <div class="order-actions">
+                    <button class="btn-reject" onclick="updateOrderStatus('${id}', 'rejected')">Reject</button>
+                    <button class="btn-accept" onclick="updateOrderStatus('${id}', 'accepted')">Accept Order</button>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        // 5. UPDATE ORDER STATUS (Global function for onclick)
+        window.updateOrderStatus = (orderId, newStatus) => {
+            if(!currentUid) return;
+            // Simply update status. The onValue listener will auto-remove it from the pending list.
+            update(ref(db, 'users/' + currentUid + '/orders/' + orderId), {
+                status: newStatus
+            });
+        };
+
+        // 6. TOGGLE STATUS LOGIC
+        const toggle = document.getElementById('status-toggle');
+        toggle.addEventListener('change', (e) => {
+            if(!currentUid) return;
+            const isOpen = e.target.checked;
+            updateStatusText(isOpen);
+            update(ref(db, 'users/' + currentUid + '/profile'), { isOpen: isOpen });
+        });
+
+        function updateStatusText(isOpen) {
+            const txt = document.getElementById('status-text');
+            if(isOpen) {
+                txt.innerText = "OPEN";
+                txt.style.color = "var(--success)";
+            } else {
+                txt.innerText = "CLOSED";
+                txt.style.color = "var(--danger)";
+            }
+        }
+
+    </script>
+</body>
+</html>

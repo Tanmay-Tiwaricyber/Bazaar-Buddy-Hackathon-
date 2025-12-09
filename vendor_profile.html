@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --navy: #0C1B3C;
+            --bg: #F6F6F6;
+            --white: #ffffff;
+            --gray: #9ca3af;
+            --border: #e5e7eb;
+            --radius: 16px;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 90px; }
+
+        /* --- HEADER --- */
+        .header {
+            background: var(--navy);
+            padding: 2rem 1.5rem 4rem 1.5rem; /* Extra padding bottom for overlap */
+            color: white;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 { font-size: 1.4rem; font-weight: 700; }
+        
+        /* --- PROFILE PIC WRAPPER --- */
+        .profile-wrapper {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: -50px auto 20px auto; /* Pull up to overlap header */
+        }
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid var(--white);
+            object-fit: cover;
+            background: #ddd;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .edit-icon {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            border: 2px solid white;
+            cursor: pointer;
+        }
+
+        /* --- FORM SECTION --- */
+        .form-container {
+            padding: 0 1.5rem;
+        }
+
+        .input-group { margin-bottom: 1.2rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            outline: none;
+            background: var(--white);
+            transition: 0.2s;
+        }
+        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1); }
+        input:disabled { background: #f0f0f0; color: #888; }
+
+        /* --- TOGGLES --- */
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+        }
+        .toggle-text { font-size: 0.9rem; font-weight: 600; color: var(--navy); }
+        
+        /* Switch CSS */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* --- BUTTONS --- */
+        .btn-save {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            padding: 16px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-logout {
+            width: 100%;
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 16px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 50;
+        }
+        .nav-item { text-align: center; color: var(--gray); font-size: 0.7rem; cursor: pointer; }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>My Profile</h1>
+    </div>
+
+    <div class="profile-wrapper">
+        <img src="https://ui-avatars.com/api/?name=Vendor&background=random" class="profile-img" id="shop-logo">
+        <div class="edit-icon" onclick="updateLogo()">
+            <i class="fa-solid fa-camera"></i>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <form id="profile-form">
+            <div class="input-group">
+                <label>Shop Name</label>
+                <input type="text" id="shop-name" placeholder="Business Name">
+            </div>
+
+            <div class="input-group">
+                <label>Category</label>
+                <select id="shop-cat">
+                    <option>Grocery & Kirana</option>
+                    <option>Food & Restaurant</option>
+                    <option>Fashion & Clothing</option>
+                    <option>Salon & Grooming</option>
+                    <option>Electronics</option>
+                    <option>Medical</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Business Address</label>
+                <input type="text" id="shop-addr" placeholder="Full Address">
+            </div>
+
+            <div class="input-group">
+                <label>Registered Email (Read Only)</label>
+                <input type="text" id="shop-email" disabled>
+            </div>
+
+            <div class="toggle-row">
+                <span class="toggle-text">Accept Online Orders</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-online">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <span class="toggle-text">Provide Home Delivery</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-delivery">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-save" id="save-btn">
+                <i class="fa-solid fa-floppy-disk"></i> Save Changes
+            </button>
+        </form>
+
+        <button class="btn-logout" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='vendor_dashboard.html'">
+            <i class="fa-solid fa-chart-pie"></i>Dash
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_orders.html'">
+            <i class="fa-solid fa-box-open"></i>Orders
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_inventory.html'">
+            <i class="fa-solid fa-list-check"></i>Items
+        </div>
+        <div class="nav-item" onclick="window.location.href='vendor_insights.html'">
+            <i class="fa-solid fa-chart-line"></i>Insights
+        </div>
+        <div class="nav-item active" onclick="window.location.href='vendor_profile.html'">
+            <i class="fa-regular fa-user"></i>Profile
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUid = null;
+        let currentLogoUrl = "";
+
+        // 1. Auth Check & Load Data
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUid = user.uid;
+                document.getElementById('shop-email').value = user.email;
+                loadProfile();
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        // 2. Load Profile Data
+        function loadProfile() {
+            const profileRef = ref(db, 'users/' + currentUid + '/profile');
+            get(profileRef).then((snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    
+                    document.getElementById('shop-name').value = data.shopName || "";
+                    document.getElementById('shop-cat').value = data.category || "Grocery & Kirana";
+                    document.getElementById('shop-addr').value = data.address || "";
+                    
+                    document.getElementById('toggle-online').checked = data.acceptsOnlineOrders || false;
+                    document.getElementById('toggle-delivery').checked = data.providesDelivery || false;
+
+                    // Set Logo
+                    if(data.logo) {
+                        currentLogoUrl = data.logo;
+                        document.getElementById('shop-logo').src = data.logo;
+                    } else {
+                        // Default Avatar
+                        document.getElementById('shop-logo').src = `https://ui-avatars.com/api/?name=${data.shopName}&background=FF6B00&color=fff`;
+                    }
+                }
+            });
+        }
+
+        // 3. Save Changes
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-btn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+            
+            const updates = {
+                shopName: document.getElementById('shop-name').value,
+                category: document.getElementById('shop-cat').value,
+                address: document.getElementById('shop-addr').value,
+                acceptsOnlineOrders: document.getElementById('toggle-online').checked,
+                providesDelivery: document.getElementById('toggle-delivery').checked,
+                logo: currentLogoUrl // Preserve or update logo URL
+            };
+
+            update(ref(db, 'users/' + currentUid + '/profile'), updates)
+                .then(() => {
+                    alert("Profile Updated Successfully!");
+                    btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save Changes`;
+                })
+                .catch((err) => {
+                    alert("Error: " + err.message);
+                    btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save Changes`;
+                });
+        });
+
+        // 4. Update Logo (Simple Prompt for URL)
+        window.updateLogo = () => {
+            const newUrl = prompt("Enter Image URL for Shop Logo:", currentLogoUrl);
+            if(newUrl && newUrl.trim() !== "") {
+                currentLogoUrl = newUrl;
+                document.getElementById('shop-logo').src = newUrl;
+            }
+        }
+
+        // 5. Logout
+        window.logout = () => {
+            signOut(auth).then(() => {
+                window.location.href = "index.html";
+            });
+        }
+
+    </script>
+</body>
+</html>

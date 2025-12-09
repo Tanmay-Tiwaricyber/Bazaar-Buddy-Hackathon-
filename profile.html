@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+      <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --navy: #0C1B3C;
+            --bg: #F6F6F6;
+            --white: #ffffff;
+            --gray: #9ca3af;
+            --border: #e5e7eb;
+            --radius: 16px;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); padding-bottom: 90px; }
+
+        /* --- HEADER --- */
+        .header {
+            background: var(--navy);
+            padding: 2rem 1.5rem 5rem 1.5rem;
+            color: white;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 { font-size: 1.4rem; font-weight: 700; }
+        
+        /* --- PROFILE PIC --- */
+        .profile-wrapper {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: -60px auto 10px auto;
+        }
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid var(--white);
+            object-fit: cover;
+            background: #ddd;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- STATS ROW --- */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 0 1.5rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            flex: 1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        .stat-val { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
+        .stat-lbl { font-size: 0.75rem; color: var(--gray); font-weight: 600; margin-top: 2px; }
+        .stat-icon { color: var(--primary); font-size: 1.2rem; margin-bottom: 5px; }
+
+        /* --- FORM SECTION --- */
+        .form-container { padding: 0 1.5rem; }
+        
+        .section-label { 
+            font-size: 0.9rem; font-weight: 700; color: var(--navy); 
+            margin-top: 1.5rem; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px;
+        }
+
+        .input-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+        
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            outline: none;
+            background: var(--white);
+            transition: 0.2s;
+        }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1); }
+        input:disabled { background: #f0f0f0; color: #888; cursor: not-allowed; }
+
+        /* --- INTEREST CHIPS --- */
+        .interests-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip {
+            padding: 8px 16px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* --- BUTTONS --- */
+        .btn-save {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            padding: 16px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 2rem;
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-logout {
+            width: 100%;
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 16px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 50;
+        }
+        .nav-item { text-align: center; color: var(--gray); font-size: 0.7rem; cursor: pointer; }
+        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>My Profile</h1>
+    </div>
+
+    <div class="profile-wrapper">
+        <img src="https://ui-avatars.com/api/?name=User&background=FF6B00&color=fff" class="profile-img" id="profile-pic">
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card">
+            <i class="fa-solid fa-wallet stat-icon"></i>
+            <div class="stat-val">₹<span id="total-spent">0</span></div>
+            <div class="stat-lbl">Total Spent</div>
+        </div>
+        <div class="stat-card" onclick="window.location.href='cart.html'">
+            <i class="fa-solid fa-basket-shopping stat-icon"></i>
+            <div class="stat-val">My Cart</div>
+            <div class="stat-lbl">View Items</div>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <form id="profile-form">
+            <div class="section-label">Personal Information</div>
+            
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="c-name" placeholder="John Doe">
+            </div>
+
+            <div class="input-group">
+                <label>Email Address (Read Only)</label>
+                <input type="email" id="c-email" disabled>
+            </div>
+
+            <div class="input-group">
+                <label>Phone Number</label>
+                <input type="tel" id="c-phone" placeholder="+91 99999 99999">
+            </div>
+
+            <div class="section-label">Delivery Details</div>
+
+            <div class="input-group">
+                <label>Default Address</label>
+                <input type="text" id="c-addr" placeholder="House No, Street, Area">
+            </div>
+
+            <div class="input-group">
+                <label>Pincode</label>
+                <input type="text" id="c-pincode" placeholder="e.g. 208001">
+            </div>
+
+            <div class="section-label">My Interests</div>
+            <div class="interests-grid" id="interest-wrapper">
+                <div class="chip" onclick="toggleChip(this)">Groceries</div>
+                <div class="chip" onclick="toggleChip(this)">Food</div>
+                <div class="chip" onclick="toggleChip(this)">Medicine</div>
+                <div class="chip" onclick="toggleChip(this)">Salon</div>
+                <div class="chip" onclick="toggleChip(this)">Fashion</div>
+                <div class="chip" onclick="toggleChip(this)">Repairs</div>
+            </div>
+
+            <button type="submit" class="btn-save" id="save-btn">
+                <i class="fa-solid fa-floppy-disk"></i> Update Profile
+            </button>
+        </form>
+
+        <button class="btn-logout" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='dashboard.html'">
+            <i class="ri-home-3-line"></i>Home
+        </div>
+        <div class="nav-item" onclick="window.location.href='orders.html'">
+            <i class="ri-shopping-bag-2-line"></i>Orders
+        </div>
+        <div class="nav-item" onclick="window.location.href='cart.html'">
+            <i class="ri-shopping-basket-2-line"></i>Cart
+        </div>
+        <div class="nav-item" onclick="window.location.href='profile.html'">
+            <i class="ri-user-smile-line"></i>Profile
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, get, update, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyBn_Os-ZDSm24B5jGxJPnvg23j6bs1uc8o",
+            authDomain: "ecommerce-8dcae.firebaseapp.com",
+            databaseURL: "https://ecommerce-8dcae-default-rtdb.firebaseio.com",
+            projectId: "ecommerce-8dcae",
+            storageBucket: "ecommerce-8dcae.firebasestorage.app",
+            messagingSenderId: "19822796258",
+            appId: "1:19822796258:web:650462171c79ab396e2dbb",
+            measurementId: "G-3V39H32KVV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUid = null;
+
+        // 1. Auth Check & Load Data
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUid = user.uid;
+                document.getElementById('c-email').value = user.email || "No Email";
+                if(user.phoneNumber) document.getElementById('c-phone').value = user.phoneNumber;
+                
+                loadProfile();
+                calculateTotalSpent();
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        // 2. Load Profile Data
+        function loadProfile() {
+            const profileRef = ref(db, 'users/' + currentUid + '/profile');
+            get(profileRef).then((snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    
+                    document.getElementById('c-name').value = data.fullName || "";
+                    document.getElementById('c-addr').value = data.address || "";
+                    document.getElementById('c-pincode').value = data.pincode || "";
+                    if(data.phone) document.getElementById('c-phone').value = data.phone;
+
+                    // Update Avatar based on name
+                    const nameForUrl = data.fullName || "User";
+                    document.getElementById('profile-pic').src = `https://ui-avatars.com/api/?name=${nameForUrl}&background=FF6B00&color=fff`;
+
+                    // Load Interests
+                    if(data.interests) {
+                        const chips = document.querySelectorAll('.chip');
+                        chips.forEach(chip => {
+                            if(data.interests.includes(chip.innerText)) {
+                                chip.classList.add('active');
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        // 3. Calculate Total Spent (REAL DATA)
+        function calculateTotalSpent() {
+            const ordersRef = ref(db, 'users/' + currentUid + '/orders');
+            onValue(ordersRef, (snapshot) => {
+                let total = 0;
+                if(snapshot.exists()) {
+                    snapshot.forEach(orderSnap => {
+                        const order = orderSnap.val();
+                        // Only count if status is not rejected or pending (optional logic)
+                        // Assuming all valid placed orders count
+                        if (order.status !== 'rejected') {
+                            total += (order.total || 0);
+                        }
+                    });
+                }
+                document.getElementById('total-spent').innerText = total;
+            });
+        }
+
+        // 4. Chip Toggle Logic
+        window.toggleChip = (el) => {
+            el.classList.toggle('active');
+        };
+
+        // 5. Save Changes
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-btn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
+            
+            // Gather Interests
+            const selectedInterests = [];
+            document.querySelectorAll('.chip.active').forEach(c => selectedInterests.push(c.innerText));
+
+            const updates = {
+                fullName: document.getElementById('c-name').value,
+                phone: document.getElementById('c-phone').value,
+                address: document.getElementById('c-addr').value,
+                pincode: document.getElementById('c-pincode').value,
+                interests: selectedInterests
+            };
+
+            update(ref(db, 'users/' + currentUid + '/profile'), updates)
+                .then(() => {
+                    alert("Profile Updated Successfully!");
+                    btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Update Profile`;
+                    
+                    // Refresh avatar
+                    const nameForUrl = updates.fullName || "User";
+                    document.getElementById('profile-pic').src = `https://ui-avatars.com/api/?name=${nameForUrl}&background=FF6B00&color=fff`;
+                })
+                .catch((err) => {
+                    alert("Error: " + err.message);
+                    btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Update Profile`;
+                });
+        });
+
+        // 6. Logout
+        window.logout = () => {
+            if(confirm("Are you sure you want to log out?")) {
+                signOut(auth).then(() => {
+                    window.location.href = "index.html";
+                });
+            }
+        }
+
+    </script>
+</body>
+</html>
